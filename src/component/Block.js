@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import styled, { ThemeProvider, css } from "styled-components";
 import { color, space, layout, flexbox, position, width, zIndex } from "styled-system";
 
 import { base } from '../theme';
 import { Thumbnail, ThumbnailFont, Wrap, Button, Container } from './Core';
 import { Type } from '../components/layout/Type';
+import { Colophon } from '../components/blocks/Colophon';
 
 export const Block = styled.div`
 background-color: ${(props) => props.theme.colors.gre10};
@@ -75,10 +76,62 @@ const MenuWrapper = styled.div`
     }
 `
 
-/* The card is a shape, not a height: one ratio per orientation, so it reads
-   the same at 375px and at 1900px. Portrait below M, landscape from M up -
-   the same width where the wide cards stop spanning the full row. */
-const ThumbCard = styled(Thumbnail)`
+/* THE WALL CARD
+ *
+ * A label and a picture, in that order: the words sit above the image at its
+ * top left rather than over it, and they are there whether or not anything is
+ * hovering. The old card hid its title until the pointer arrived, which made
+ * the wall unreadable at a glance and meant a phone - with no pointer to
+ * arrive - needed a rule of its own to see anything at all.
+ *
+ * Hover trades one for the other. At rest the words are at full black and the
+ * picture is held back a tenth; hovering brings the picture up to full and
+ * takes the words down to the same 0.6 the menu links use. Nothing moves, and
+ * the card that is being pointed at is the one whose picture is brightest.
+ */
+
+/* Pure black, which is NOT blk00 (#0F0F10) - the token every other line of
+   type on the site uses. Drawn that way, and kept as its own constant so it
+   reads as a decision rather than a token someone forgot to reach for. */
+const LABEL_INK = '#000000';
+const LABEL_SIZE = '10px';
+/* The same 0.6 the menu and footer links fade to. */
+const LABEL_HOVER = 0.6;
+/* The picture is held back at rest so that hovering has somewhere to go. */
+const SHOT_REST = 0.9;
+
+const Label = styled.div`
+    /* The site's small type: Geist Regular at 10 set solid, tracked half a
+       pixel. The same setting as the menu's address and every line in the
+       footer, so the whole site has one size of small. */
+    font-family: ${(props) => props.theme.layout.uiStack};
+    font-weight: ${(props) => props.theme.layout.uiRegular};
+    font-size: ${LABEL_SIZE};
+    line-height: 1;
+    letter-spacing: 0.5px;
+    color: ${LABEL_INK};
+    transition: opacity 0.2s ease;
+`
+
+const Name = styled.div`
+    text-transform: uppercase;
+`
+
+const Kind = styled.div`
+    /* Held open even when there is nothing to put in it. Two of the projects
+       carry no second line yet, and without this their cards would stand a
+       line taller than the rest and break the row. */
+    min-height: ${LABEL_SIZE};
+`
+
+/* The picture is the shape, not the card: the card is as tall as the label
+   plus this. One ratio per orientation, so it reads the same at 375px and at
+   1900px - portrait below M, landscape from M up, which is the same width
+   where the wide cards stop spanning the full row. */
+const Frame = styled.div`
+    width: 100%;
+    overflow: hidden;
+    background-color: #f5f5f5;
     aspect-ratio: ${(props) => props.theme.layout.ratio.portrait};
 
     @media (min-width: ${(props) => props.theme.breakpoints.M}) {
@@ -86,41 +139,52 @@ const ThumbCard = styled(Thumbnail)`
     }
 `
 
-const ThumbnailTitle = styled.div`
-    grid-row: 1;
-    grid-column: 1;
+const Shot = styled.img`
+    display: block;
     width: 100%;
-    box-sizing: border-box;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
-    padding-bottom: ${(props) => props.theme.layout.space.snug};
-    padding-left: ${(props) => props.theme.layout.space.snug};
-    position: relative;
-    z-index: 10;
-    background: transparent;
-    opacity: 1;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: ${SHOT_REST};
     transition: opacity 0.2s ease;
+`
 
-    > p {
-        color: black;
-        transition: color 0.2s ease;
+const ThumbLink = styled(Link)`
+    ${width};
+    ${layout};
+    ${space};
+    display: flex;
+    flex-direction: column;
+    /* Label to picture. Tight rather than the snug that separates the cards
+       from each other, so the words read as belonging to the picture under
+       them and not as a row of their own. */
+    gap: ${(props) => props.theme.layout.gap.tight};
+    text-decoration: none;
+    color: inherit;
+    /* A card with nothing behind it yet is held back as a whole - the label
+       with it, because a readable name on an unreachable page is a worse
+       offer than a quiet one. */
+    opacity: ${(props) => props.$dim};
+
+    &:hover ${Shot} {
+        opacity: 1;
     }
 
-    /* Where a pointer can hover, the info is hover-only. Where it cannot -
-       touch - it stays visible, because there is no hover to reveal it. */
-    @media (hover: hover) {
-        opacity: 0;
-
-        ${({ $isHovered }) => $isHovered && `
-            opacity: 1;
-
-            > p {
-                color: white;
-            }
-        `}
+    &:hover ${Label} {
+        opacity: ${LABEL_HOVER};
     }
 `
+
+/* A card falls back to splitting its title on the comma when it is given no
+   label of its own - "Canoo, Brand" becomes Canoo / Brand. Every project in
+   projects.js now carries an explicit name and kind, so this only catches a
+   new one added without them: a rough label beats a blank card. */
+const splitTitle = (title = '') => {
+    const at = title.indexOf(',');
+    if (at === -1) return { name: title.trim(), kind: '' };
+    return { name: title.slice(0, at).trim(), kind: title.slice(at + 1).trim() };
+};
+
 export const BlockImg = (props) => {
   return (
     <ThemeProvider theme={base}>
@@ -226,114 +290,71 @@ export const BlockMenu = (props) => {
 
 
 
-export const BlockFooter = (props) => {
-  const navigate = useNavigate();
-
-  const navigateAbout = () => {
-    navigate('/about');
-  };
-  const navigateResource = () => {
-    navigate('/archive');
-  };
-  const navigateContact = () => {
-    navigate('/contact');
-  };
-  const navigateTerms = () => {
-    navigate('/terms');
-  };
-
-
+/* The footer is the colophon: see components/blocks/Colophon.js. The name
+   stays BlockFooter because App.js and the page wrappers ask for it by that
+   name, and what the footer IS changed, not where it goes. */
+export const BlockFooter = () => {
   return (
     <ThemeProvider theme={base}>
-      <Wrap className="block-footer" justifyContent="start" flexDirection={["row"]} flexWrap="wrap" zIndex="1" width={[1]} pt="none" pb="none" bg="#000" color="grey">
-
-        <Button width={[1 / 2, 1 / 2, 1 / 4, 1 / 4]} padding="snug" fontFamily={[0]} fontSize={base.text.size.M} fontWeight={base.text.weight.reg} variant="footer" textAlign="left" onClick={navigateAbout}> About </Button>
-        <Button width={[1 / 2, 1 / 2, 1 / 4, 1 / 4]} padding="snug" fontFamily={[0]} fontSize={base.text.size.M} fontWeight={base.text.weight.reg} variant="footer" textAlign="left" onClick={navigateResource}> Resource </Button>
-        <Button width={[1 / 2, 1 / 2, 1 / 4, 1 / 4]} padding="snug" fontFamily={[0]} fontSize={base.text.size.M} fontWeight={base.text.weight.reg} variant="footer" textAlign="left" onClick={navigateContact}> Contact </Button>
-        <Button width={[1 / 2, 1 / 2, 1 / 4, 1 / 4]} padding="snug" fontFamily={[0]} fontSize={base.text.size.M} fontWeight={base.text.weight.reg} variant="footer" textAlign="left" onClick={navigateTerms}> Terms </Button>
-
-        <Button width={[1, 1, 1, 1]} padding="snug" fontFamily={[0]} fontSize={base.text.size.M} fontWeight={base.text.weight.reg} variant="footerDisable" textAlign="left"> © 2026 MHZ Design Office. All rights reserved.</Button>
-      </Wrap>
+      <Colophon />
     </ThemeProvider>
   )
 };
 
 
 export const BlockThumb = (props) => {
-  const { width, imgHover, ...restProps } = props;
+  const { width, imgHover, title, name, kind, opacity = 1, ...restProps } = props;
   const [isHovered, setIsHovered] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [imagesLoaded, setImagesLoaded] = useState(false);
+  const [isNarrow, setIsNarrow] = useState(false);
 
-  // Detect mobile on mount and resize
+  /* The alternate frame is the only thing here that needs JS: it is a change
+     of src, which CSS cannot make. The width it watches is the M token, not a
+     900 written out again - the card's own ratio turns over at the same
+     place, and the two have to agree. */
   useEffect(() => {
-    const handleResize = () => {
-      const isSmallScreen = window.innerWidth < 900;
-      setIsMobile(isSmallScreen);
-    };
+    const query = window.matchMedia(`(max-width: ${parseInt(base.breakpoints.M, 10) - 1}px)`);
+    const read = () => setIsNarrow(query.matches);
 
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    read();
+    query.addEventListener('change', read);
+    return () => query.removeEventListener('change', read);
   }, []);
 
-  // Preload both images
+  /* Warms the alternate frame so the swap on hover is instant rather than a
+     blank beat while it downloads. Nothing reads the result - it is the
+     browser cache that is being written to, not any state here. */
   useEffect(() => {
-    if (!props.img) return;
+    if (!imgHover) return;
+    const warm = new Image();
+    warm.src = imgHover;
+  }, [imgHover]);
 
-    const preloadImages = async () => {
-      const images = [];
-
-      // Preload primary image
-      const img1 = new Image();
-      img1.src = props.img;
-      images.push(
-        new Promise((resolve) => {
-          img1.onload = resolve;
-          img1.onerror = resolve;
-        })
-      );
-
-      // Preload hover image if provided
-      if (imgHover) {
-        const img2 = new Image();
-        img2.src = imgHover;
-        images.push(
-          new Promise((resolve) => {
-            img2.onload = resolve;
-            img2.onerror = resolve;
-          })
-        );
-      }
-
-      await Promise.allSettled(images);
-      setImagesLoaded(true);
-    };
-
-    preloadImages();
-  }, [props.img, imgHover]);
-
-  // Determine which image to display
-  const displayImage = isMobile && imgHover ? imgHover : isHovered && imgHover ? imgHover : props.img;
+  /* No pointer on a narrow screen, so there is no hover to reveal the second
+     frame with; it simply shows instead of the first. */
+  const displayImage = (isNarrow || isHovered) && imgHover ? imgHover : props.img;
+  const fallback = splitTitle(title);
+  const line1 = name || fallback.name;
+  const line2 = kind !== undefined ? kind : fallback.kind;
 
   return (
     <ThemeProvider theme={base}>
-      <ThumbCard
+      <ThumbLink
         {...restProps}
         width={width}
         to={props.to}
-        onMouseEnter={() => imgHover && setIsHovered(true)}
+        $dim={opacity}
+        onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        backgroundImage={displayImage}
-        backgroundImageHover={imgHover}
       >
-        <ImgBlock2 src={displayImage} to={props.linkto} side={props.side} />
-        {/* Padding lives on the block, not on the text: Type carries no space
-            props, so p="snug" here was being dropped on the floor. */}
-        <ThumbnailTitle $isHovered={Boolean(isHovered && imgHover)}>
-          <Type fontFamily={[0]} size="M">{props.title}</Type>
-        </ThumbnailTitle>
-      </ThumbCard>
+        <Label>
+          <Name>{line1}</Name>
+          <Kind>{line2}</Kind>
+        </Label>
+
+        <Frame>
+          <Shot src={displayImage} alt={title} loading="lazy" />
+        </Frame>
+      </ThumbLink>
     </ThemeProvider>
   )
 }

@@ -12,7 +12,7 @@ const TopNavContainer = styled.div`
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 
-  @media (min-width: 901px) {
+  @media (min-width: ${(props) => props.theme.breakpoints.M}) {
     display: none;
   }
 

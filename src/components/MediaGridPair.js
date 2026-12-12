@@ -11,7 +11,7 @@ const GridWrapper = styled.div`
   padding: 0;
   aspect-ratio: 16 / 9;
 
-  @media (max-width: 900px) {
+  @media (max-width: ${(props) => props.theme.breakpoints.M}) {
     grid-template-columns: 1fr 1fr;
     aspect-ratio: 16 / 9;
   }

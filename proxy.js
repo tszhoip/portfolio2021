@@ -1,0 +1,69 @@
+/**
+ * The gate on /client.
+ *
+ * This is the whole reason the client area is safe to put on a public domain.
+ * Everything in public/ is a static file, and a static file on Vercel is
+ * served straight off the CDN - no React, no router, nothing of ours runs.
+ * A password screen built in the app would be a screen drawn OVER a file that
+ * anyone could already fetch by typing its URL. Routing Middleware is the one
+ * thing on the platform that runs BEFORE the static layer, so it is the only
+ * place a request for a deck page can actually be refused.
+ *
+ * Wired up in vercel.json:
+ *   "proxy": { "entrypoint": "proxy.js", "matcher": ["/client/:path*"] }
+ *
+ * The matcher matters. Without one this runs on every request to the site,
+ * including every portfolio image, which costs money and adds latency to
+ * pages that need no guarding at all.
+ *
+ * NOTE: this does not run under `npm start`. The CRA dev server serves
+ * public/ directly and knows nothing about Vercel middleware, so locally the
+ * deck is wide open and the gate is untestable. Use `vercel dev`, or a
+ * preview deployment, to see it actually work.
+ */
+
+import { next } from '@vercel/functions';
+import { COOKIE, readCookie, readToken } from './api/_session.js';
+
+const deny = (status, message) =>
+  new Response(message, {
+    status,
+    headers: {
+      'content-type': 'text/plain; charset=utf-8',
+      /* Never let a refusal - or anything behind it - sit in a shared cache. */
+      'cache-control': 'no-store, max-age=0',
+      /* Belt and braces: a crawler that somehow reaches a page is told not to
+         keep it. The 401 already stops it, but a deck that leaks into a search
+         index is not a mistake you get to take back. */
+      'x-robots-tag': 'noindex, nofollow',
+    },
+  });
+
+export default function proxy(request) {
+  const { pathname } = new URL(request.url);
+
+  /* /client and /client/<slug> are app routes - the page that ASKS for the
+     code. They have to stay reachable or nobody could ever get in. Anything
+     with a file extension is an asset, and assets are what we are guarding.
+     Splitting on the last segment having a dot in it is crude but exact: our
+     own slugs never contain one, and every deck page ends in .jpg. */
+  const last = pathname.split('/').pop() || '';
+  if (!last.includes('.')) return next();
+
+  /* /client/<slug>/<file> - the slug is the third segment. */
+  const wanted = pathname.split('/')[2];
+  if (!wanted) return deny(404, 'Not found');
+
+  const holder = readToken(readCookie(request.headers.get('cookie'), COOKIE));
+
+  /* Two separate checks. The first is "are you signed in at all", the second
+     is "are you signed in as THIS client". Without the second, one client's
+     code would open every other client's folder just by editing the URL -
+     which is the kind of thing nobody notices until it is the thing that
+     went wrong. */
+  if (!holder || holder !== wanted) {
+    return deny(401, 'This page is private. Open it from your access link.');
+  }
+
+  return next();
+}

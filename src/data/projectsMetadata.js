@@ -24,6 +24,8 @@ const canooDescCN =
   'Canoo 是一家電動車初創公司，自 2018 年起一直走在創新出行方案的前沿。公司最初專注於城市通勤及訂閱服務等小眾市場，上市後將重心轉向商用車。這次策略轉型，令品牌需要重新審視其視覺形象。Brand Vision 項目旨在重新調整視覺與品牌訊息，以更貼切地反映公司不斷演變的理念與宗旨。';
 const canooType = 'Branding, Identity, Visual Direction';
 const canooMedia = '/images/canoo-brand';
+const lululemonMedia = '/images/lululemon-brand';
+const runIdMedia = '/images/lululemon-run-id';
 const systemMedia = '/images/canoo-system';
 
 export const projectsMetadata = {
@@ -92,6 +94,7 @@ export const projectsMetadata = {
     ],
   },
   3: {
+    slug: 'aboard',
     title: 'Aboard, Visual Identity',
     headline: {
       title: 'Aboard',
@@ -105,6 +108,7 @@ export const projectsMetadata = {
     feature: true
   },
   4: {
+    slug: 'coco-robotics',
     title: 'Coco Robotics, Branding',
     headline: {
       title: 'Coco Robotics',
@@ -118,6 +122,7 @@ export const projectsMetadata = {
     feature: true
   },
   5: {
+    slug: 'nike-campaign',
     title: 'Nike, Holiday Campaign',
     headline: {
       title: 'Nike Holiday Campaign 2019',
@@ -142,7 +147,86 @@ export const projectsMetadata = {
     descCN: '项目描述即将推出。请从 Google Sheet 更新。',
     type: 'TBD',
     feature: false
-  }
+  },
+  /* Scaffolded 2026-12-09, awaiting media and copy. Each one carries an empty
+     `media` array rather than no array at all: parseMediaArray returns a real
+     array straight through, so the page renders empty instead of falling back
+     to probing the folder for names that are not there yet. Hard render the
+     list here once the files land. */
+  7: {
+    slug: 'lululemon-brand',
+    title: 'lululemon, Brand',
+    role: 'TBD',
+    deliverable: 'TBD',
+    descEN: 'Project description coming soon.',
+    descCN: '項目描述即將推出。',
+    type: 'TBD',
+    feature: false,
+    /* Held behind BlockPasswordGate. Read that file before relying on this:
+       the word ships in the bundle and the images stay on public URLs, so it
+       is a courtesy screen, not protection. */
+    locked: true,
+    /* Hard rendered on 2026-12-10 from what is in the folder: seven numbered
+       jpgs, each with the ratio read off the file itself rather than left to
+       a runtime probe. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${lululemonMedia}/1.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${lululemonMedia}/2.jpg`, ratio: '1806 / 1200' },
+      { type: 'image', file: `${lululemonMedia}/3.jpg`, ratio: '1800 / 1275' },
+      { type: 'image', file: `${lululemonMedia}/4.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${lululemonMedia}/5.jpg`, ratio: '1800 / 1275' },
+      { type: 'image', file: `${lululemonMedia}/6.jpg`, ratio: '1806 / 1200' },
+      { type: 'image', file: `${lululemonMedia}/7.jpg`, ratio: '1800 / 1275' },
+    ],
+  },
+  8: {
+    slug: 'lululemon-run-id',
+    title: 'lululemon, Run ID',
+    role: 'TBD',
+    deliverable: 'TBD',
+    descEN: 'Project description coming soon.',
+    descCN: '項目描述即將推出。',
+    type: 'TBD',
+    feature: false,
+    /* Held behind BlockPasswordGate. Read that file before relying on this:
+       the word ships in the bundle and the images stay on public URLs, so it
+       is a courtesy screen, not protection. */
+    locked: true,
+    /* Hard rendered on 2026-12-10 from what is in the folder: nine numbered
+       jpgs, each with the ratio read off the file itself rather than left to
+       a runtime probe. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${runIdMedia}/1.jpg`, ratio: '2700 / 1800' },
+      { type: 'image', file: `${runIdMedia}/2.jpg`, ratio: '2709 / 1800' },
+      { type: 'image', file: `${runIdMedia}/3.jpg`, ratio: '2700 / 1913' },
+      { type: 'image', file: `${runIdMedia}/4.jpg`, ratio: '2709 / 1800' },
+      { type: 'image', file: `${runIdMedia}/5.jpg`, ratio: '2700 / 1913' },
+      { type: 'image', file: `${runIdMedia}/6.jpg`, ratio: '2700 / 1913' },
+      { type: 'image', file: `${runIdMedia}/7.jpg`, ratio: '2709 / 1800' },
+      { type: 'image', file: `${runIdMedia}/8.jpg`, ratio: '2700 / 1913' },
+      { type: 'image', file: `${runIdMedia}/9.jpg`, ratio: '2700 / 1913' },
+    ],
+  },
+  9: {
+    slug: 'persona-robotics',
+    title: 'Persona Robotics',
+    role: 'TBD',
+    deliverable: 'TBD',
+    descEN: 'Project description coming soon.',
+    descCN: '項目描述即將推出。',
+    type: 'TBD',
+    feature: false,
+    /* Held behind BlockPasswordGate. Read that file before relying on this:
+       the word ships in the bundle and the images stay on public URLs, so it
+       is a courtesy screen, not protection. */
+    locked: true,
+    /* No media key on purpose. An empty array is not "nothing here yet" -
+       parseMediaArray returns any array it is given, so media: [] means "this
+       project has exactly zero media" and the folder is never looked at.
+       Leaving the key off sends it down discoverMedia, which walks the folder
+       for 1.jpg, 2.jpg and so on, so images appear as soon as they land.
+       Swap in a hard-rendered list when the page wants a designed order. */
+  },
 };
 
 export const getProjectMetadata = (projectNumber) => {

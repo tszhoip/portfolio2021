@@ -4,13 +4,20 @@ import styled, { css } from 'styled-components';
 /**
  * Section - one horizontal band of a page.
  *
- * Two independent axes. `variant` is the height, and is one of the two the
+ * Two independent axes. `variant` is the height, and is one of the heights the
  * theme names; `bleed` is whether the band runs edge to edge.
  *
  *   <Section>                     content height, gutter and cap
+ *   <Section variant="half">      half the viewport, gutter and cap
  *   <Section variant="full">      fills the viewport, gutter and cap
  *   <Section bleed>               content height, edge to edge
  *   <Section variant="full" bleed>fills the viewport, edge to edge
+ *
+ * `half` and `full` are given a height rather than taking one from their
+ * contents, so they have room to place them in; `fit` has none to give.
+ * `full` centres what it holds. `half` tops it out and lets it grow to the
+ * full height instead, so a panel that carries its own colour paints the
+ * whole band.
  *
  * They were one `variant` before, which made "edge to edge" a third height
  * and left no way to say an image wall is content height AND full width.
@@ -24,6 +31,18 @@ import styled, { css } from 'styled-components';
 const heights = {
   fit: css`
     min-height: ${(props) => props.theme.layout.fitContent};
+  `,
+  half: css`
+    min-height: ${(props) => props.theme.layout.halfHeight};
+    display: flex;
+    flex-direction: column;
+
+    /* Content sits at the top of the band, not in the middle of it. The child
+       still grows to fill the height so that a panel with a colour of its own
+       covers the whole band rather than leaving the page showing beneath. */
+    > * {
+      flex: 1 0 auto;
+    }
   `,
   full: css`
     min-height: ${(props) => props.theme.layout.fullHeight};

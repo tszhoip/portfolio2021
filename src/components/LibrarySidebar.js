@@ -13,7 +13,7 @@ const SidebarContainer = styled.div`
   flex-direction: column;
   overflow-y: auto;
 
-  @media (max-width: 900px) {
+  @media (max-width: ${(props) => props.theme.breakpoints.M}) {
     display: none;
   }
 `;

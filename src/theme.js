@@ -66,13 +66,38 @@ const ratio = {
   landscape: '5 / 4',
 };
 
+// dvh, not vh, throughout: on a phone the browser chrome collapses as you
+// scroll, and a band measured in vh is sized against the taller state and
+// spills past the screen it was meant to fill.
+// The field a band places things against: twelve columns with the standard
+// gutter between them. Columns are a count, not widths - what a column
+// measures depends on how wide the band is, so it is worked out where it is
+// used rather than frozen into a number here.
+const grid = {
+  columns: 12,
+  gutter: steps.snug,
+};
+
 const layout = {
-  fullHeight: '100vh',
+  fullHeight: '100dvh',
+  halfHeight: '50dvh',
+  quarterHeight: '25dvh',
   fitContent: 'auto',
   ratio,
+  grid,
   space,
   gap,
   fontStack: `'Switzer', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif`,
+  // The face the menu is drawn in. Named apart from fontStack because only the
+  // menu is specified in it so far - the rest of the site still asks for
+  // Switzer, which is not among the fonts the page loads, so it is really
+  // being set in whatever the system offers.
+  uiStack: `'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif`,
+  uiLight: 300,
+  // The second cut, for type set small enough that Light goes grey on it. Both
+  // are among the weights index.html actually fetches, so neither is being
+  // faked by the browser.
+  uiRegular: 400,
 };
 
 // Type tokens. Three sizes, two weights, three leadings — every style on the
@@ -134,6 +159,9 @@ export const base = {
     blk50: "#787A87",
     blk60: "#A5A6B0",
     blk70: "#C2C3CE",
+    // The light end of the ramp stops at blk70. White is its own value, named
+    // so the panels that use it are not each carrying a literal.
+    white: "#FFFFFF",
     
   },
     fontSizes,

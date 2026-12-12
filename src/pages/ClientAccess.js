@@ -1,0 +1,512 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import styled from 'styled-components';
+
+/**
+ * The client area: /client/<slug>.
+ *
+ * What this page is NOT is the security. The real gate is proxy.js, which
+ * runs at the edge and refuses the deck pages themselves. This page only asks
+ * for the code and shows what comes back - if it were deleted tomorrow the
+ * files would still be shut. That split is deliberate: a gate drawn in React
+ * is a picture of a lock.
+ *
+ * Layout follows the soft-space reference: a hairline frame around the whole
+ * thing, tab-shaped labels sitting on the header rule, and a rail of page
+ * thumbnails down the right. The rail is the part that earns its keep - on a
+ * fourteen-page deck a reviewer wants to see where they are and jump back to
+ * slide four without scrolling past ten others.
+ *
+ * It does not go through PageWrapper. A client opening a link to their own
+ * deck should not be handed the portfolio's Work / Shop / Hi navigation -
+ * they were sent to one thing, and the page is that thing.
+ */
+
+const LABEL = '10px';
+const TRACKING = '0.5px';
+const RAIL = '132px';
+/* How long the observer stays quiet after a jump - long enough to cover the
+   browser's own smooth-scroll, which runs a few hundred milliseconds whether
+   the move is one slide or ten. */
+const GLIDE_MS = 700;
+const FRAME = '1px';
+
+/* The rail is the first thing to go when the window narrows: below this the
+   thumbnails would be too small to tell apart, and the deck itself needs the
+   width more than the index does. */
+const RAIL_FROM = (props) => props.theme.breakpoints.M; /* 900 */
+
+const Caps = styled.div`
+  font-family: ${(props) => props.theme.layout.uiStack};
+  font-weight: ${(props) => props.theme.layout.uiRegular};
+  font-size: ${LABEL};
+  line-height: 1;
+  letter-spacing: ${TRACKING};
+  text-transform: uppercase;
+  color: ${(props) => props.theme.colors.blk00};
+`;
+
+const Shell = styled.div`
+  width: 100%;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  background-color: ${(props) => props.theme.colors.white};
+  font-family: ${(props) => props.theme.layout.uiStack};
+  padding: ${(props) => props.theme.layout.space.tight};
+
+  @media (min-width: ${RAIL_FROM}) {
+    padding: ${(props) => props.theme.layout.space.snug};
+    padding-right: calc(${RAIL} + ${(props) => props.theme.layout.space.snug} * 2);
+  }
+`;
+
+/* The frame. soft-space draws one hairline box around the entire page and
+   lets everything sit inside it; it is what makes the thing read as a
+   document rather than a web page that happens to be white. */
+const Frame = styled.div`
+  border: ${FRAME} solid ${(props) => props.theme.colors.blk70};
+  background-color: ${(props) => props.theme.colors.white};
+  min-height: calc(100dvh - ${(props) => props.theme.layout.space.tight} * 2);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+
+  @media (min-width: ${RAIL_FROM}) {
+    min-height: calc(100dvh - ${(props) => props.theme.layout.space.snug} * 2);
+  }
+`;
+
+/* Tabs. Rounded only at the top, sitting ON the rule rather than above it, so
+   the header reads as the top edge of a folder. The reference overlaps them
+   by a few pixels and gives each a soft shadow - the overlap is the detail
+   that sells it, so the second tab pulls left over the first. */
+const Head = styled.header`
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: ${(props) => props.theme.layout.space.tight}
+    ${(props) => props.theme.layout.space.snug} 0;
+  border-bottom: ${FRAME} solid ${(props) => props.theme.colors.blk70};
+
+  /* Sticky, because the counter on the right is the only thing telling a
+     reader where they are in fourteen slides, and a position indicator that
+     scrolls off the top after the first page is not an indicator. Opaque, or
+     the deck would run underneath it. */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: ${(props) => props.theme.colors.white};
+`;
+
+const Tab = styled(Caps)`
+  padding: 9px 14px 8px;
+  border: ${FRAME} solid ${(props) => props.theme.colors.blk70};
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background-color: ${(props) => props.theme.colors.white};
+  box-shadow: 0 -1px 3px rgba(15, 15, 16, 0.06);
+  /* Sits over the rule below it rather than on top of it. */
+  margin-bottom: -${FRAME};
+  white-space: nowrap;
+
+  /* Each tab tucks under the one before, the way a row of file dividers does. */
+  & + & { margin-left: -6px; }
+`;
+
+const Meta = styled(Caps)`
+  margin-left: auto;
+  padding-bottom: ${(props) => props.theme.layout.space.tight};
+  color: ${(props) => props.theme.colors.blk50};
+`;
+
+/* Keyboard paging that nobody is told about is keyboard paging nobody uses.
+   soft-space labels its one interaction "drag me" for the same reason.
+   Hidden on narrow screens, where there are no arrow keys to press. */
+const Hint = styled(Caps)`
+  display: none;
+  color: ${(props) => props.theme.colors.blk70};
+  padding-bottom: ${(props) => props.theme.layout.space.tight};
+  margin-left: auto;
+
+  @media (min-width: ${RAIL_FROM}) {
+    display: block;
+  }
+
+  /* With the hint present it takes the auto margin, so the counter sits
+     beside it rather than being pushed to the far right on its own. */
+  & + * { margin-left: ${(props) => props.theme.layout.space.snug}; }
+`;
+
+const Body = styled.div`
+  flex: 1;
+  padding: ${(props) => props.theme.layout.space.snug};
+
+  @media (min-width: ${RAIL_FROM}) {
+    padding: ${(props) => props.theme.layout.space.loose};
+  }
+`;
+
+/* ---- the gate ---- */
+
+const Gate = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: ${(props) => props.theme.layout.gap.snug};
+  max-width: 320px;
+  /* Below the top rather than dead centre: a vertically centred form jumps
+     as the error line appears and disappears beneath it. */
+  margin: 18vh auto ${(props) => props.theme.layout.space.loose};
+`;
+
+const Field = styled.input`
+  font-family: ${(props) => props.theme.layout.uiStack};
+  font-weight: ${(props) => props.theme.layout.uiRegular};
+  font-size: ${(props) => props.theme.text.size.M};
+  line-height: 1;
+  padding: ${(props) => props.theme.layout.space.snug};
+  border: ${FRAME} solid ${(props) => props.theme.colors.blk70};
+  border-radius: 0;
+  background-color: ${(props) => props.theme.colors.white};
+  color: ${(props) => props.theme.colors.blk00};
+  box-sizing: border-box;
+  width: 100%;
+
+  &:focus {
+    outline: none;
+    border-color: ${(props) => props.theme.colors.blk00};
+  }
+`;
+
+const Enter = styled.button`
+  font-family: ${(props) => props.theme.layout.uiStack};
+  font-weight: ${(props) => props.theme.layout.uiRegular};
+  font-size: ${LABEL};
+  line-height: 1;
+  letter-spacing: ${TRACKING};
+  text-transform: uppercase;
+  padding: ${(props) => props.theme.layout.space.snug};
+  border: none;
+  border-radius: 0;
+  background-color: ${(props) => props.theme.colors.blk00};
+  color: ${(props) => props.theme.colors.white};
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+
+  &:hover { opacity: 0.6; }
+  &:disabled { opacity: 0.3; cursor: default; }
+`;
+
+const Note = styled(Caps)`
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.5;
+  color: ${(props) => props.theme.colors.blk50};
+`;
+
+/* ---- the deck ---- */
+
+const Deck = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${(props) => props.theme.layout.gap.loose};
+`;
+
+const Sheet = styled.figure`
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: ${(props) => props.theme.layout.gap.tight};
+  /* So a jump from the rail does not tuck the caption under the window edge. */
+  scroll-margin-top: 56px;
+`;
+
+const Spread = styled.img`
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background-color: ${(props) => props.theme.colors.gre10};
+  border: ${FRAME} solid ${(props) => props.theme.colors.blk70};
+  box-sizing: border-box;
+`;
+
+/* ---- the rail ---- */
+
+const Rail = styled.nav`
+  display: none;
+
+  @media (min-width: ${RAIL_FROM}) {
+    display: block;
+    position: fixed;
+    top: ${(props) => props.theme.layout.space.snug};
+    right: ${(props) => props.theme.layout.space.snug};
+    bottom: ${(props) => props.theme.layout.space.snug};
+    width: ${RAIL};
+    overflow-y: auto;
+    /* The rail is an index, not a feature. No scrollbar chrome competing
+       with fourteen thumbnails in a 132px column. */
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+`;
+
+const Chip = styled.button`
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 ${(props) => props.theme.layout.gap.tight};
+  border: ${FRAME} solid
+    ${(props) => (props.$here ? props.theme.colors.blk00 : props.theme.colors.blk70)};
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+  opacity: ${(props) => (props.$here ? 1 : 0.45)};
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+
+  &:hover { opacity: 1; }
+
+  img { width: 100%; height: auto; display: block; }
+`;
+
+const ClientAccess = () => {
+  const { client } = useParams();
+  const slug = (client || '').toLowerCase();
+
+  /* folder and "still asking" are ONE piece of state deliberately. They were
+     two, set from .then() and .finally() of the same fetch - and React 17
+     does not batch across promise callbacks, so that produced a render with
+     the folder loaded but the deck not yet drawn. The observer effect below
+     fired on exactly that render, found no figures to watch, and never ran
+     again, because its dependency had already finished changing. One object
+     means one render and no gap to fall through. */
+  const [view, setView] = useState({ asking: true, folder: null });
+  const { asking, folder } = view;
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [here, setHere] = useState(0);
+
+  const sheets = useRef([]);
+  /* Where we last deliberately went, as opposed to where the page currently
+     happens to be scrolled. A keypress counts from this: during a smooth
+     scroll the observer is still reporting the slides being passed, and
+     counting from those turns a quick second press into a dropped one. */
+  const aim = useRef(0);
+  /* Until when the observer should keep quiet, for the same reason. */
+  const quiet = useRef(0);
+
+  /* Ask first whether the cookie from a previous visit is still good. The
+     cookie is HttpOnly, so the page genuinely cannot tell on its own. */
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/client-files?client=${encodeURIComponent(slug)}`)
+      .then((response) => (response.ok ? response.json() : null))
+      .catch(() => null)
+      .then((data) => live && setView({ asking: false, folder: data }));
+    return () => {
+      live = false;
+    };
+  }, [slug]);
+
+  /* Which page the reader is on, for the rail. Watching a band across the
+     middle of the window rather than the whole of it, so the answer is
+     "the page you are looking at" and not "any page partly on screen" -
+     with 16:9 slides two are nearly always visible at once. */
+  useEffect(() => {
+    if (!folder) return undefined;
+    /* The observer is used only as a cheap "something moved" signal; the
+       answer is then worked out from the DOM. Reading it off the entries
+       instead looks simpler and is wrong: on a jump from slide 4 to the end,
+       four slides cross the band in a single callback and arrive in one
+       batch, in no guaranteed order, so taking the last intersecting entry
+       picks an arbitrary one of them. Measuring which slide is nearest the
+       middle of the window cannot be ambiguous. */
+    const settle = () => {
+      if (Date.now() < quiet.current) return;
+      const middle = window.innerHeight / 2;
+      let best = 0;
+      let nearest = Infinity;
+      sheets.current.forEach((node, index) => {
+        if (!node) return;
+        const box = node.getBoundingClientRect();
+        const gap = Math.abs((box.top + box.bottom) / 2 - middle);
+        if (gap < nearest) {
+          nearest = gap;
+          best = index;
+        }
+      });
+      aim.current = best;
+      setHere(best);
+    };
+
+    const observer = new IntersectionObserver(settle, {
+      rootMargin: '-45% 0px -45% 0px',
+    });
+    sheets.current.filter(Boolean).forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [folder]);
+
+  /* Every move animates - arrow keys and rail clicks alike. The position is
+     claimed up front rather than waiting for the scrolling to finish, which
+     is what lets the animation be smooth without the paging going wrong: the
+     counter and the rail update at once, and the next keypress counts from
+     the slide being travelled to rather than from whichever one the window
+     is passing over mid-flight. Retargeting an animation that is already
+     running is fine - the browser picks up from where it has got to. */
+  const jump = useCallback((index) => {
+    const node = sheets.current[index];
+    if (!node) return;
+    aim.current = index;
+    setHere(index);
+    quiet.current = Date.now() + GLIDE_MS;
+    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  /* Up / Left go back a slide, Down / Right go on one, each gliding to the
+     next rather than cutting to it. Both axes because a deck is paged
+     horizontally in every other tool and scrolled vertically in this one,
+     and a reader should not have to work out which it is here. */
+  useEffect(() => {
+    if (!folder) return undefined;
+
+    const onKey = (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const node = event.target;
+      const tag = (node.tagName || '').toLowerCase();
+      /* Never swallow an arrow the person meant for a text field. */
+      if (tag === 'input' || tag === 'textarea' || node.isContentEditable) return;
+
+      const back = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+      const on = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+      if (!back && !on) return;
+
+      /* Stopped even at the two ends, so the deck never half-scrolls off a
+         slide it is pinned to. */
+      event.preventDefault();
+
+      const last = folder.files.length - 1;
+      const next = Math.min(last, Math.max(0, aim.current + (on ? 1 : -1)));
+      if (next !== aim.current) jump(next);
+    };
+
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [folder, jump]);
+
+  const submit = useCallback(
+    (event) => {
+      event.preventDefault();
+      setBusy(true);
+      setError('');
+
+      fetch('/api/client-login', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ client: slug, code }),
+      })
+        .then(async (response) => {
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || 'That code was not recognised.');
+          setView({ asking: false, folder: data });
+          setCode('');
+        })
+        .catch((reason) => setError(reason.message))
+        .finally(() => setBusy(false));
+    },
+    [slug, code]
+  );
+
+  const count = folder ? folder.files.length : 0;
+  const position = useMemo(
+    () => (count ? `${String(here + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}` : ''),
+    [here, count]
+  );
+
+  if (asking) return <Shell />;
+
+  if (!folder) {
+    return (
+      <Shell>
+        <Frame>
+          <Head>
+            <Tab>MHZ&trade;</Tab>
+            <Meta>Private</Meta>
+          </Head>
+          <Body>
+            <Gate onSubmit={submit}>
+              <Caps>Access code</Caps>
+              <Field
+                type="password"
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                autoComplete="current-password"
+                autoFocus
+                aria-label="Access code"
+              />
+              <Enter type="submit" disabled={busy || !code}>
+                {busy ? 'Checking' : 'Enter'}
+              </Enter>
+              {error ? <Note>{error}</Note> : null}
+              <Note>This page is private. If you need a code, reply to the email it came with.</Note>
+            </Gate>
+          </Body>
+        </Frame>
+      </Shell>
+    );
+  }
+
+  return (
+    <Shell>
+      <Frame>
+        <Head>
+          <Tab>MHZ&trade;</Tab>
+          <Tab>{folder.label}</Tab>
+          <Hint aria-hidden="true">&uarr; &darr; to page</Hint>
+          <Meta>{position}</Meta>
+        </Head>
+        <Body>
+          <Deck>
+            {folder.files.map((sheet, index) => (
+              <Sheet
+                key={sheet.file}
+                ref={(node) => {
+                  sheets.current[index] = node;
+                }}
+              >
+                <Caps>
+                  {sheet.page} &nbsp;/&nbsp; {sheet.title}
+                </Caps>
+                <Spread
+                  src={`/client/${slug}/${sheet.file}`}
+                  alt={sheet.title}
+                  /* The cover is what the page is judged on, so it is fetched
+                     straight away; the other thirteen wait until they are
+                     near. At ~580 KB a slide that is the difference between
+                     a page that opens and a page that downloads. */
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              </Sheet>
+            ))}
+          </Deck>
+        </Body>
+      </Frame>
+
+      <Rail aria-label="Deck pages">
+        {folder.files.map((sheet, index) => (
+          <Chip
+            key={sheet.file}
+            type="button"
+            $here={index === here}
+            onClick={() => jump(index)}
+            aria-label={`Page ${sheet.page}, ${sheet.title}`}
+            aria-current={index === here ? 'true' : undefined}
+          >
+            <img src={`/client/${slug}/thumbs/${sheet.file}`} alt="" loading="lazy" />
+          </Chip>
+        ))}
+      </Rail>
+    </Shell>
+  );
+};
+
+export default ClientAccess;

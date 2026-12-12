@@ -101,11 +101,11 @@ const ProjectsGrid = styled.div`
   min-width: min-content;
   width: fit-content;
 
-  @media (max-width: 1024px) {
+  @media (max-width: ${(props) => props.theme.breakpoints.L}) {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: ${(props) => props.theme.breakpoints.M}) {
     grid-template-columns: repeat(2, 1fr);
   }
 `;
@@ -125,7 +125,7 @@ const ProjectCard = styled.div`
     background-color: #fff;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: ${(props) => props.theme.breakpoints.M}) {
     width: 150px;
     height: 180px;
   }
@@ -137,7 +137,7 @@ const ProjectImage = styled.img`
   object-fit: cover;
   margin-bottom: 12px;
 
-  @media (max-width: 768px) {
+  @media (max-width: ${(props) => props.theme.breakpoints.M}) {
     height: 100px;
     margin-bottom: 8px;
   }

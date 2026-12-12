@@ -25,3 +25,13 @@ yarn-error.log*
 # files removed by Claude - safe to delete
 _removed/
 .vercel
+
+# Client decks. Kept out of git because this repository is PUBLIC, and the
+# gate in proxy.js only guards mhzdesignoffice.com - it has no reach over
+# github.com. The Rheofit deck carries its own confidentiality notice on its
+# last page, so committing it here would publish the very thing the gate
+# exists to keep private, permanently: history survives deletion.
+#
+# Once the repository is private, delete these two lines and commit the
+# folder; Vercel deploys from git, so the deck cannot go live until you do.
+public/client/

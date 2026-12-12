@@ -17,6 +17,9 @@ import Project3 from './pages/work/Project3';
 import Project4 from './pages/work/Project4';
 import Project5 from './pages/work/Project5';
 import Project6 from './pages/work/Project6';
+import Project7 from './pages/work/Project7';
+import Project8 from './pages/work/Project8';
+import Project9 from './pages/work/Project9';
 import Logo from './pages/Logo';
 import Inno from './pages/inno';
 import Snap from './pages/Snap';
@@ -29,13 +32,27 @@ import DesignSystem from './pages/DesignSystem';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
 import { Airpro } from './pages/f-airpro';
+import ClientAccess from './pages/ClientAccess';
 
-import { Routes, BrowserRouter as Router, Route, Navigate } from 'react-router-dom';
+import { Routes, BrowserRouter as Router, Route, Navigate, useLocation } from 'react-router-dom';
 import { Container } from './component/Core';
 
 import PageWrapper from './pages/PageWrapper';
 import { BlockFooter } from './component/Block';
 
+
+/* The footer is the portfolio's own - "Have a project in mind?", the contact
+   address, the nav. It belongs on every public page and on none of the
+   private ones: a client opening the deck they were sent is not a lead to be
+   pitched to, and the page should carry their work and nothing else.
+
+   It lives out here rather than inside each page because it is global; this
+   wrapper is what lets one route opt out without the other thirty opting in. */
+const SiteFooter = () => {
+  const { pathname } = useLocation();
+  if (pathname.toLowerCase().startsWith('/client')) return null;
+  return <BlockFooter />;
+};
 
 function App() {
   return (
@@ -43,6 +60,10 @@ function App() {
       <Container width={[1, 1, 1, 1]} display="flex" flexDirection="column" justifyContent="center" alignItems="center">
         <Routes>
           <Route path="/" element={<PageWrapper component={<Home />} />} />
+          {/* No PageWrapper: a client sent a link to their own deck gets the
+              deck, not the portfolio's navigation. The gate that actually
+              protects the files is proxy.js, not this route. */}
+          <Route path="/client/:client" element={<ClientAccess />} />
           <Route path="/work" element={<PageWrapper component={<Work />} />}/>
           <Route path="/About" element={<PageWrapper component={<About />} />}/>
           <Route path="/Shop" element={<PageWrapper component={<Shop />} />} />
@@ -65,10 +86,16 @@ function App() {
               rather than 404s. Keep one of these per renamed project. */}
           <Route path="/work/project-1" element={<Navigate to="/work/canoo-brand" replace />} />
           <Route path="/work/project-2" element={<Navigate to="/work/canoo-system" replace />} />
-          <Route path="/work/project-3" element={<PageWrapper component={<Project3/>} />} />
-          <Route path="/work/project-4" element={<PageWrapper component={<Project4/>} />} />
-          <Route path="/work/project-5" element={<PageWrapper component={<Project5/>} />} />
+          <Route path="/work/project-3" element={<Navigate to="/work/aboard" replace />} />
+          <Route path="/work/project-4" element={<Navigate to="/work/coco-robotics" replace />} />
+          <Route path="/work/project-5" element={<Navigate to="/work/nike-campaign" replace />} />
+          <Route path="/work/aboard" element={<PageWrapper component={<Project3/>} />} />
+          <Route path="/work/coco-robotics" element={<PageWrapper component={<Project4/>} />} />
+          <Route path="/work/nike-campaign" element={<PageWrapper component={<Project5/>} />} />
           <Route path="/work/project-6" element={<PageWrapper component={<Project6/>} />} />
+          <Route path="/work/lululemon-brand" element={<PageWrapper component={<Project7/>} />} />
+          <Route path="/work/lululemon-run-id" element={<PageWrapper component={<Project8/>} />} />
+          <Route path="/work/persona-robotics" element={<PageWrapper component={<Project9/>} />} />
           <Route path="/license" element={<PageWrapper component={<License/>} />} />
           <Route path="/Privacy" element={<PageWrapper component={<Privacy/>} />} />
           <Route path="/terms" element={<PageWrapper component={<Terms/>} />} />
@@ -76,7 +103,7 @@ function App() {
           <Route path="/library" element={<PageWrapper component={<Library/>} />} />
           <Route path="/system" element={<PageWrapper component={<DesignSystem/>} />} />
         </Routes>
-        <BlockFooter />
+        <SiteFooter />
       </Container>
     </Router>
   );

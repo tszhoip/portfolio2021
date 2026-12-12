@@ -8,16 +8,16 @@ const ImageGallery = styled.div`
     width: 100%;
     display: grid;
     overflow: hidden;
-    @media only screen and (min-width : 480px) {
+    @media only screen and (min-width : ${(props) => props.theme.breakpoints.S}) {
       grid-template-columns: ${props => props.gtcM};
     }
-    @media only screen and (min-width : 768px) {
+    @media only screen and (min-width : ${(props) => props.theme.breakpoints.M}) {
       grid-template-columns: ${props => props.gtcM};
     }
-    @media only screen and (min-width : 1000px) {
+    @media only screen and (min-width : ${(props) => props.theme.breakpoints.L}) {
       grid-template-columns: ${props => props.gtcD};
     }
-    @media only screen and (min-width : 1600px) {
+    @media only screen and (min-width : ${(props) => props.theme.breakpoints.XL}) {
       grid-template-columns: ${props => props.gtcD};
     }
 `
@@ -34,16 +34,16 @@ const ImgGrid = styled.img`
      &:active{
     background-color: #f5f5f5;
      }
-     @media only screen and (min-width : 480px) {
+     @media only screen and (min-width : ${(props) => props.theme.breakpoints.S}) {
       height: auto;
   }
-  @media only screen and (min-width : 768px) {
+  @media only screen and (min-width : ${(props) => props.theme.breakpoints.M}) {
     height: auto;
   }
-  @media only screen and (min-width : 1000px) {
+  @media only screen and (min-width : ${(props) => props.theme.breakpoints.L}) {
     height: auto;
   }
-  @media only screen and (min-width : 1600px) {
+  @media only screen and (min-width : ${(props) => props.theme.breakpoints.XL}) {
     height: auto;
   }
 `

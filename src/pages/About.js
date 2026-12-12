@@ -25,7 +25,7 @@ const Section = styled.section`
   box-sizing: border-box;
   padding: 48px 16px;
 
-  @media (max-width: 900px) {
+  @media (max-width: ${(props) => props.theme.breakpoints.M}) {
     padding: 32px 16px;
   }
 `;

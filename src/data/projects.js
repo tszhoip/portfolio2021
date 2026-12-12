@@ -7,7 +7,14 @@
  *
  * Structure:
  * - id: project number (1, 2, 3, etc.)
- * - title: display title
+ * - title: display title, used by the project page and the all-projects list
+ * - name: line 1 of the thumbnail label, set in caps by the card
+ * - kind: line 2 of the thumbnail label - what the work was
+ *
+ * name/kind are their own fields rather than the title split on its comma.
+ * The two say different things: "Canoo, Brand" is what the project is called,
+ * "Canoo Brand / Brand Identity, Visual Identity" is what the wall says about
+ * it, and two of the titles never carried a discipline at all.
  * - thumbnail: public path to thumbnail
  * - thumbnailHover: (optional) path to hover/mobile alternate image
  * - hasContent: true if project has metadata/images, false if placeholder
@@ -18,6 +25,8 @@ export const projects = [
   {
     id: 1,
     title: 'Canoo, Brand',
+    name: 'Canoo Brand',
+    kind: 'Brand Identity, Visual Identity',
     thumbnail: '/images/canoo-brand/thumb.jpg',
     thumbnailHover: '/images/canoo-brand/thumb-hover.jpg',
     hasContent: true,
@@ -27,6 +36,8 @@ export const projects = [
   {
     id: 2,
     title: 'Canoo, Design System',
+    name: 'Canoo Digital',
+    kind: 'Design System',
     thumbnail: '/images/canoo-system/thumb.jpg',
     thumbnailHover: '/images/canoo-system/thumb-hover.jpg',
     hasContent: true,
@@ -35,36 +46,86 @@ export const projects = [
   {
     id: 3,
     title: 'Aboard, Visual Identity',
-    thumbnail: '/images/project-3/thumb.jpg',
-    thumbnailHover: '/images/project-3/thumb-hover.jpg',
+    name: 'Aboard',
+    kind: 'Brand identity',
+    thumbnail: '/images/aboard/thumb.jpg',
+    thumbnailHover: '/images/aboard/thumb-hover.jpg',
     hasContent: true,
-    route: '/work/project-3'
+    route: '/work/aboard'
   },
   {
     id: 4,
     title: 'Coco Robotics, Branding',
-    thumbnail: '/images/project-4/thumb.jpg',
-    thumbnailHover: '/images/project-4/thumb-hover.jpg',
+    name: 'Coco Robotics',
+    kind: 'Brand Identity, Branding, Web',
+    thumbnail: '/images/coco-robotics/thumb.jpg',
+    thumbnailHover: '/images/coco-robotics/thumb-hover.jpg',
     hasContent: true,
     wide: true,
-    route: '/work/project-4'
+    route: '/work/coco-robotics'
   },
   {
     id: 5,
     title: 'Nike, Holiday Campaign',
-    thumbnail: '/images/project-5/thumb.jpg',
-    thumbnailHover: '/images/project-5/thumb-hover.jpg',
+    name: 'Nike Campaign',
+    kind: 'Art Direction',
+    thumbnail: '/images/nike-campaign/thumb.jpg',
+    thumbnailHover: '/images/nike-campaign/thumb-hover.jpg',
     hasContent: true,
-    route: '/work/project-5'
+    route: '/work/nike-campaign'
   },
   {
     id: 6,
     title: 'Project 6',
+    name: 'Storyteller',
+    kind: 'Brand Identity, Visual Identity',
     thumbnail: '/images/project-6/thumb.jpg',
     thumbnailHover: '/images/project-6/thumb-hover.jpg',
     hasContent: true,
     route: '/work/project-6'
-  }
+  },
+  /* Scaffolded 2026-12-09. hasContent stays false until the media folders are
+     filled, which is what dims the card on the home wall - the card is on the
+     page, and reads as not ready, rather than claiming work that is not there. */
+  {
+    id: 7,
+    title: 'lululemon, Brand',
+    name: 'Lululemon',
+    kind: 'Brand identity, Art direction',
+    thumbnail: '/images/lululemon-brand/thumb.jpg',
+    thumbnailHover: '/images/lululemon-brand/thumb-hover.jpg',
+    hasContent: true,
+    route: '/work/lululemon-brand'
+  },
+  {
+    id: 8,
+    title: 'lululemon, Run ID',
+    name: 'Lululemon Run',
+    kind: 'Art Direction',
+    thumbnail: '/images/lululemon-run-id/thumb.jpg',
+    thumbnailHover: '/images/lululemon-run-id/thumb-hover.jpg',
+    hasContent: true,
+    route: '/work/lululemon-run-id'
+  },
+  {
+    id: 9,
+    title: 'Persona Robotics',
+    name: 'persona robotics',
+    kind: 'Brand Identity, Visual Identity',
+    thumbnail: '/images/persona-robotics/thumb.jpg',
+    thumbnailHover: '/images/persona-robotics/thumb-hover.jpg',
+    hasContent: false,
+    route: '/work/persona-robotics'
+  },
 ];
+
+/* The wall's two-line label for a project, by id. One lookup so the home
+   wall, the work page and the related strip at the foot of a project page
+   cannot drift into saying three different things about the same work. */
+export const projectLabel = (id) => {
+  const project = projects.find((entry) => entry.id === Number(id));
+  if (!project) return { name: '', kind: '' };
+  return { name: project.name || project.title || '', kind: project.kind || '' };
+};
 
 export default projects;

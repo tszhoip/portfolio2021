@@ -1,18 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { BlockImg, BlockVideo, BlockMenu } from '../component/Block';
-import { Container } from '../component/Core';
+import React, { useState, useEffect } from "react";
+import { BlockImg, BlockVideo, BlockMenu } from "../component/Block";
+import { Container } from "../component/Core";
 import { ThemeProvider } from "styled-components";
-import styled from 'styled-components';
-import { base } from '../theme';
-import { getProjectMetadata, projectsMetadata } from '../data/projectsMetadata';
-import { parseMediaArray } from './MediaGalleryBuilder';
-import { FeaturedProjects } from './FeaturedProjects';
-import { BlockA } from './blocks/BlockA';
-import { BlockB } from './blocks/BlockB';
-import { MediaGridPair } from './MediaGridPair';
-import SubNav from '../component/SubNav';
-import ProjectInfoModal from '../component/ProjectInfoModal';
-import AllProjectsModal from '../component/AllProjectsModal';
+import styled from "styled-components";
+import { base } from "../theme";
+import { getProjectMetadata, projectsMetadata } from "../data/projectsMetadata";
+import { parseMediaArray } from "./MediaGalleryBuilder";
+import { FeaturedProjects } from "./FeaturedProjects";
+import { BlockA } from "./blocks/BlockA";
+import { BlockB } from "./blocks/BlockB";
+import { BlockScrub } from "./blocks/BlockScrub";
+import { BlockPasswordGate } from "./blocks/BlockPasswordGate";
+import { MediaGridPair } from "./MediaGridPair";
+import SubNav from "../component/SubNav";
+import ProjectInfoModal from "../component/ProjectInfoModal";
+import AllProjectsModal from "../component/AllProjectsModal";
 
 const MediaGalleryWrapper = styled.div`
   width: 100%;
@@ -39,7 +41,6 @@ const FeaturedProjectsSectionWrapper = styled.div`
   width: 100%;
   position: relative;
 `;
-
 
 const SubNavWrapper = styled.div`
   width: 100%;
@@ -89,10 +90,10 @@ export const ProjectTemplate = ({ projectNumber }) => {
   // Fetch metadata from centralized data source
   const m = getProjectMetadata(projectNumber) || {
     title: `Project ${projectNumber}`,
-    role: 'Design Lead',
-    deliverable: 'Art Direction, Design System',
-    descEN: 'Project description in English',
-    descCN: '项目中文描述'
+    role: "Design Lead",
+    deliverable: "Art Direction, Design System",
+    descEN: "Project description in English",
+    descCN: "项目中文描述",
   };
 
   return (
@@ -112,52 +113,78 @@ export const ProjectTemplate = ({ projectNumber }) => {
         currentProjectNumber={projectNumber}
       />
 
-      <Container width={[1]} flexDirection='column' flexWrap="wrap" alignItems="center" pb="none">
+      <Container
+        width={[1]}
+        flexDirection="column"
+        flexWrap="wrap"
+        alignItems="center"
+        pb="none"
+      >
         {/* Media Gallery Section with SubNav */}
-        <MediaGallerySectionWrapper>
-          {/* Media Gallery - Headline Text Sections, Regular Images + Videos */}
-          <MediaGalleryWrapper>
-            {mediaArray.map((media, index) => {
-              if (media.type === 'headline') {
-                // Render headline IMAGE
-                return <BlockImg key={index} image={media.file} />;
-              } else if (media.type === 'image') {
-                return <BlockImg key={index} image={media.file} ratio={media.ratio} />;
-              } else if (media.type === 'video') {
-                return <BlockVideo key={index} video={media.url} />;
-              } else if (media.type === 'blockA') {
-                return <BlockA key={index} items={media.items} />;
-              } else if (media.type === 'blockB') {
-                return <BlockB key={index} lines={media.lines} />;
-              } else if (media.type === 'grid') {
-                // Render A/B variant grid (2-column layout)
-                return (
-                  <MediaGridPair
-                    key={index}
-                    imageA={media.files[0]}
-                    imageB={media.files[1]}
-                  />
-                );
-              }
-              return null;
-            })}
-          </MediaGalleryWrapper>
+        <BlockPasswordGate locked={m?.locked}>
+          <MediaGallerySectionWrapper>
+            {/* Media Gallery - Headline Text Sections, Regular Images + Videos */}
+            <MediaGalleryWrapper>
+              {mediaArray.map((media, index) => {
+                if (media.type === "headline") {
+                  // Render headline IMAGE
+                  return <BlockImg key={index} image={media.file} />;
+                } else if (media.type === "image") {
+                  return (
+                    <BlockImg
+                      key={index}
+                      image={media.file}
+                      ratio={media.ratio}
+                    />
+                  );
+                } else if (media.type === "video") {
+                  return <BlockVideo key={index} video={media.url} />;
+                } else if (media.type === "scrub") {
+                  return (
+                    <BlockScrub
+                      key={index}
+                      video={media.url}
+                      poster={media.poster}
+                      ratio={media.ratio}
+                    />
+                  );
+                } else if (media.type === "blockA") {
+                  return <BlockA key={index} items={media.items} />;
+                } else if (media.type === "blockB") {
+                  return <BlockB key={index} lines={media.lines} />;
+                } else if (media.type === "grid") {
+                  // Render A/B variant grid (2-column layout)
+                  return (
+                    <MediaGridPair
+                      key={index}
+                      imageA={media.files[0]}
+                      imageB={media.files[1]}
+                    />
+                  );
+                }
+                return null;
+              })}
+            </MediaGalleryWrapper>
 
-          {/* SubNav - Sticky to bottom of media gallery section */}
-          <SubNavWrapper>
-            <SubNav
-              projectNumber={projectNumber}
-              projectTitle={m.title}
-              onProjectInfoClick={() => setInfoModalOpen(true)}
-              onAllProjectsClick={() => setAllProjectsModalOpen(true)}
-            />
-          </SubNavWrapper>
-        </MediaGallerySectionWrapper>
+            {/* SubNav - Sticky to bottom of media gallery section */}
+            <SubNavWrapper>
+              <SubNav
+                projectNumber={projectNumber}
+                projectTitle={m.title}
+                onProjectInfoClick={() => setInfoModalOpen(true)}
+                onAllProjectsClick={() => setAllProjectsModalOpen(true)}
+              />
+            </SubNavWrapper>
+          </MediaGallerySectionWrapper>
+        </BlockPasswordGate>
 
         {/* Featured Projects Section with Main Menu */}
         <FeaturedProjectsSectionWrapper>
           <FeaturedProjectsWrapper>
-            <FeaturedProjects currentProjectNumber={projectNumber} allProjects={projectsMetadata} />
+            <FeaturedProjects
+              currentProjectNumber={projectNumber}
+              allProjects={projectsMetadata}
+            />
           </FeaturedProjectsWrapper>
 
           {/* Main Menu - Sticky to bottom of featured projects section */}

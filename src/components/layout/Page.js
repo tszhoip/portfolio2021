@@ -9,7 +9,7 @@ import styled from 'styled-components';
  *   </Page>
  *
  * The menu and footer are not in here. App.js renders <BlockFooter /> once
- * and PageWrapper renders <BlockMenuFloating /> once, so both are already
+ * and PageWrapper renders <BlockMenuBar /> once, so both are already
  * global and a page must not repeat them.
  *
  * Width is NOT capped here. The cap lives inside <Section> so that a section
