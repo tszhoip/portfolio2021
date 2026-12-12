@@ -48,28 +48,74 @@ export const CLIENTS = {
    folder the PDFs live in cannot drift apart if neither is written twice. */
 export const clientDir = (slug) => `/client/${slug}`;
 
-/* The codes, read at request time from the environment. Shaped as JSON so one
-   variable carries every client:
-     CLIENT_CODES = {"rheofit":"the-code-you-gave-them"}
-   A client with no code cannot be unlocked at all, which is the right way
-   round for a folder that exists before anyone has been invited to it. */
-export const codeFor = (slug) => {
-  let codes = {};
-  try {
-    codes = JSON.parse(process.env.CLIENT_CODES || '{}');
-  } catch (error) {
-    // A malformed variable must not read as "no code required".
-    return null;
+/* The codes, read at request time from the environment.
+   CLIENT_CODES takes either shape:
+     {"rheofit":"1058"}
+     rheofit:1058
+   The second exists because the first is easy to mistype into a dashboard
+   field and the failure is silent. Common paste damage is forgiven too: the
+   variable name left on the front, wrapping quotes from a copied shell line,
+   stray whitespace. What is NOT forgiven is a value that cannot be read at
+   all - that returns null, and a client with no code cannot be unlocked,
+   which is the right way round. */
+export const parseCodes = (raw) => {
+  let text = String(raw == null ? '' : raw).trim();
+  if (!text) return {};
+
+  /* "CLIENT_CODES={...}" pasted whole into the value box. */
+  const named = text.match(/^CLIENT_CODES\s*=\s*([\s\S]*)$/);
+  if (named) text = named[1].trim();
+
+  /* A value that was JSON-encoded twice, so the whole object arrived as a
+     quoted string with its own quotes escaped. Unwrap one layer and start
+     again rather than trying to unpick the escaping by hand. */
+  if (text[0] === '"' && text[text.length - 1] === '"') {
+    try {
+      const inner = JSON.parse(text);
+      if (typeof inner === 'string') return parseCodes(inner);
+    } catch (error) {
+      /* not a valid JSON string - fall through to the plain unquote below */
+    }
   }
+
+  /* Wrapping quotes carried over from a shell command. */
+  const first = text[0];
+  if ((first === "'" || first === '"') && text[text.length - 1] === first) {
+    text = text.slice(1, -1).trim();
+  }
+
+  if (text[0] === '{') {
+    try {
+      const parsed = JSON.parse(text);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /* slug:code, comma or newline separated. */
+  const pairs = {};
+  text.split(/[,\n]/).forEach((entry) => {
+    const at = entry.indexOf(':');
+    if (at === -1) return;
+    const slug = entry.slice(0, at).trim();
+    const code = entry.slice(at + 1).trim();
+    if (slug && code) pairs[slug] = code;
+  });
+  return Object.keys(pairs).length ? pairs : null;
+};
+
+export const codeFor = (slug) => {
+  const codes = parseCodes(process.env.CLIENT_CODES);
+  if (!codes) return null;
 
   const code = codes[slug];
   if (code === null || code === undefined) return null;
 
-  /* Numbers are accepted and read as their digits. An all-digit code is the
-     one people naturally write without quotes - {"rheofit":1058} - and JSON
-     parses that as a number. Insisting on a string there would reject a
-     config that looks correct, and the symptom would be every code being
-     refused with no clue why. */
-  const text = String(code);
+  /* Numbers are read as their digits. An all-digit code is the one people
+     naturally write without quotes - {"rheofit":1058} - and JSON parses that
+     as a number. Insisting on a string would reject a config that looks
+     correct, with no clue why. */
+  const text = String(code).trim();
   return text.length > 0 ? text : null;
 };
