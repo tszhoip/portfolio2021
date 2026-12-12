@@ -6,7 +6,7 @@ import { Page } from '../components/layout/Page';
 import { Section } from '../components/layout/Section';
 import { BlockHero } from '../components/blocks/BlockHero';
 import { BlockB } from '../components/blocks/BlockB';
-import { base } from '../theme';
+import { CARD_WIDTH, CARD_WIDTH_WIDE } from '../components/layout/wall';
 import projects from '../data/projects';
 
 /* The studio blurb. Every claim here is one the site itself can stand behind:
@@ -20,19 +20,6 @@ const BLURB = [
 ];
 
 const HERO_VIDEO = '/images/hero-placeholder.mp4';
-
-/* A row of n cards carries n-1 gutters, so a card is what is left of the row
-   once those are taken out. Written off the same token the gap is set from,
-   so the two cannot drift apart and leave a card wrapping. */
-const GUTTER = base.layout.gap.snug;
-const card = (n) => `calc((100% - ${n - 1} * ${GUTTER}) / ${n})`;
-
-/* Two up, and three from L, where there is width for a third without the
-   cards dropping below the size their titles need. The array is indexed by
-   breakpoint, so position 3 is L. */
-const CARD_WIDTH = [card(2), card(2), card(2), card(3)];
-// A wide project holds the whole row until there is room to set two of them.
-const CARD_WIDTH_WIDE = ['100%', '100%', card(2), card(3)];
 
 /* Left, not centred. The wall rarely divides evenly - nine cards two-up
    leaves one over - and a centred row floats that last card into the middle

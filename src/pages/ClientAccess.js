@@ -569,8 +569,7 @@ const ClientAccess = () => {
                 value={code}
                 onChange={(event) => setCode(event.target.value)}
                 autoComplete="current-password"
-                autoFocus
-                aria-label="Access code"
+                    aria-label="Access code"
               />
               <Enter type="submit" disabled={busy || !code}>
                 {busy ? 'Checking' : 'Enter'}

@@ -152,7 +152,6 @@ export const BlockPasswordGate = ({ locked = false, children }) => {
             id="gate-word"
             type="password"
             value={typed}
-            autoFocus
             autoComplete="off"
             aria-describedby={missed ? 'gate-missed' : undefined}
             onChange={(event) => {
