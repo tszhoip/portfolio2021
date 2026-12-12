@@ -61,6 +61,15 @@ export const codeFor = (slug) => {
     // A malformed variable must not read as "no code required".
     return null;
   }
+
   const code = codes[slug];
-  return typeof code === 'string' && code.length > 0 ? code : null;
+  if (code === null || code === undefined) return null;
+
+  /* Numbers are accepted and read as their digits. An all-digit code is the
+     one people naturally write without quotes - {"rheofit":1058} - and JSON
+     parses that as a number. Insisting on a string there would reject a
+     config that looks correct, and the symptom would be every code being
+     refused with no clue why. */
+  const text = String(code);
+  return text.length > 0 ? text : null;
 };
