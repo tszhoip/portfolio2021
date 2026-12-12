@@ -15,16 +15,16 @@
     "yel10": 0,
     "yel20": 0,
     "yel30": 0,
-    "gre10": 5,
+    "gre10": 6,
     "gre20": 2,
-    "blk00": 11,
+    "blk00": 16,
     "blk10": 0,
     "blk20": 0,
     "blk30": 0,
     "blk40": 2,
-    "blk50": 3,
-    "blk60": 1,
-    "blk70": 2
+    "blk50": 5,
+    "blk60": 0,
+    "blk70": 9
   },
   "layout": {
     "fullHeight": 2,
@@ -32,8 +32,8 @@
     "fontStack": 8
   },
   "text": {
-    "size.S": 62,
-    "size.M": 45,
+    "size.S": 61,
+    "size.M": 44,
     "size.L": 8,
     "weight.reg": 4,
     "weight.bold": 17,
@@ -43,15 +43,15 @@
   },
   "space": {
     "none": 6,
-    "tight": 14,
-    "snug": 28,
-    "loose": 25
+    "tight": 19,
+    "snug": 35,
+    "loose": 26
   },
   "gap": {
     "none": 1,
-    "tight": 3,
-    "snug": 10,
-    "loose": 0
+    "tight": 8,
+    "snug": 12,
+    "loose": 1
   },
   "maxWidth": 3
 }

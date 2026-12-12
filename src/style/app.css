@@ -5,6 +5,45 @@
 /* Regular (400) and Medium (500) */
 
 
+/* Padding counts inside the width, everywhere.
+ *
+ * Without this, `width: 100%` plus padding makes an element WIDER than its
+ * parent - 390 + 32 + 32 = 454 in a 390px window. Inside a centred flex
+ * parent the overflow splits both ways, so the element starts at -32 and its
+ * left padding is simply off the screen. That is what made the contact form
+ * look like it had no left padding: it had 32px, pushed out of view, and the
+ * page scrolled sideways to match.
+ *
+ * Ten components had each discovered this separately and set box-sizing on
+ * themselves. This is the rule they were all working around. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* iOS Safari zooms into any form field whose text is under 16px, and does
+ * not zoom back out afterwards - so one tap on a 14px input leaves every
+ * page after it magnified. That is the "page to page auto zoom".
+ *
+ * The site sets fields at 14px, which is right on a desktop and a trap on a
+ * phone. Rather than give up the type size everywhere, the floor applies
+ * only to touch pointers. A slightly larger field on a phone is easier to
+ * hit anyway.
+ *
+ * Deliberately global and deliberately !important: a styled-component class
+ * outranks a bare element selector, and this has to hold for every field on
+ * the site including ones not written yet. It is a platform constraint, not
+ * a design preference - the alternative fix, locking the viewport with
+ * maximum-scale=1, stops people pinch-zooming to read at all. */
+@media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
+}
+
 img {
     width: 100%;
     height: 100%;
