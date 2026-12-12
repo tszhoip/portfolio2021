@@ -35,6 +35,7 @@ export default async function handler(req, res) {
     client: holder,
     label: client.label,
     kind: client.kind || 'docs',
+    watermark: client.watermark !== false,
     files: client.files,
   });
 }

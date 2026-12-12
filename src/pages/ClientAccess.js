@@ -280,8 +280,11 @@ const Plate = styled.div`
     position: absolute;
     inset: 0;
     /* Transparent, but present. Scrolling passes through; a save gesture
-       does not, because it has nothing to take hold of. */
-    background: transparent;
+       does not, because it has nothing to take hold of. The watermark rides
+       on this same layer - one overlay doing both jobs, and tiled rather
+       than drawn once so cropping a corner cannot remove it. */
+    background-image: ${(props) => props.$stamp || 'none'};
+    background-repeat: repeat;
   }
 `;
 
@@ -333,6 +336,38 @@ const Chip = styled.button`
 
   img { ${noTaking} width: 100%; height: auto; display: block; }
 `;
+
+/* The watermark tile, built as an SVG and repeated across the slide.
+ *
+ * A screenshot cannot be stopped, so the next best thing is to make sure it
+ * carries its provenance with it. Faint enough to read the deck through -
+ * this is work being presented, not a proof copy - and dark enough to
+ * survive a screenshot and a recompression.
+ *
+ * Drawn in the overlay rather than burnt into the files so the originals
+ * stay clean and the mark can be turned off per client without re-exporting
+ * fourteen images. */
+const stamp = (label) => {
+  const when = new Date()
+    .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+    .toUpperCase();
+  /* Uppercased to match every other label on the page; SVG text has no
+     text-transform, so it has to be done to the string. */
+  const text = `${label} · CONFIDENTIAL · ${when}`
+    .toUpperCase()
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260">` +
+    `<text x="10" y="150" transform="rotate(-24 10 150)" ` +
+    `font-family="Geist, Helvetica, sans-serif" font-size="11" ` +
+    `letter-spacing="1.6" fill="rgba(15,15,16,0.12)">${text}</text>` +
+    `</svg>`;
+
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+};
 
 const ClientAccess = () => {
   const { client } = useParams();
@@ -503,6 +538,13 @@ const ClientAccess = () => {
     [slug, code]
   );
 
+  /* Rebuilt only when the client changes, not on every scroll tick - this
+     is a string the browser has to parse into an image. */
+  const mark = useMemo(
+    () => (folder && folder.watermark ? stamp(folder.label) : null),
+    [folder]
+  );
+
   const count = folder ? folder.files.length : 0;
   const position = useMemo(
     () => (count ? `${String(here + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}` : ''),
@@ -564,7 +606,7 @@ const ClientAccess = () => {
                 <Caps>
                   {sheet.page} &nbsp;/&nbsp; {sheet.title}
                 </Caps>
-                <Plate>
+                <Plate $stamp={mark}>
                   <Spread
                     src={`/client/${slug}/${sheet.file}`}
                   alt={sheet.title}
