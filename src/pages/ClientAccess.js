@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { createGlobalStyle, css } from 'styled-components';
 
 /**
  * The client area: /client/<slug>.
@@ -36,6 +36,47 @@ const FRAME = '1px';
    width more than the index does. */
 const RAIL_FROM = (props) => props.theme.breakpoints.M; /* 900 */
 
+/* Friction, not protection - and worth being honest about which.
+ *
+ * A screenshot cannot be prevented on the web. There is no API for it: the
+ * operating system takes the picture and the page is never asked. What can
+ * be stopped is the easy, thoughtless copy - the drag to the desktop, the
+ * right-click Save Image, the long-press on a phone, Cmd-S, Cmd-P. Those are
+ * how a deck usually escapes, not espionage.
+ *
+ * The genuine protection is upstream and already in place: these files sit
+ * behind the gate, so a URL copied out of the inspector is a 401 for anyone
+ * without the cookie. A determined person with a screen can always keep what
+ * they see; the answer to that is a watermark and an NDA, not JavaScript. */
+const noTaking = css`
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  /* Stops the iOS long-press sheet, which is the whole save flow on a phone. */
+  -webkit-touch-callout: none;
+`;
+
+/* Printing is Save-as-PDF with one more step, so the deck is withheld from
+   it and a notice is printed instead. */
+const NoPrint = createGlobalStyle`
+  @media print {
+    body * { visibility: hidden !important; }
+    body::after {
+      visibility: visible !important;
+      content: 'This presentation is confidential and not for printing.';
+      position: fixed;
+      top: 40%;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: ${(props) => props.theme.layout.uiStack};
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+  }
+`;
+
 const Caps = styled.div`
   font-family: ${(props) => props.theme.layout.uiStack};
   font-weight: ${(props) => props.theme.layout.uiRegular};
@@ -47,6 +88,7 @@ const Caps = styled.div`
 `;
 
 const Shell = styled.div`
+  ${noTaking}
   width: 100%;
   min-height: 100dvh;
   box-sizing: border-box;
@@ -220,7 +262,31 @@ const Sheet = styled.figure`
   scroll-margin-top: 56px;
 `;
 
+/* A pane of glass over each slide.
+ *
+ * -webkit-touch-callout is the documented way to stop the iOS long-press
+ * save sheet, but it is a Safari-only property, which means it cannot be
+ * verified anywhere else and quietly does nothing if it is ever dropped.
+ * A transparent layer on top is not a property at all: the long press, the
+ * drag and the right-click land on an empty div, and there is no image
+ * under the finger to offer. The image keeps its lazy loading and its alt
+ * text, which rendering it as a CSS background would have cost. */
+const Plate = styled.div`
+  position: relative;
+  line-height: 0;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    /* Transparent, but present. Scrolling passes through; a save gesture
+       does not, because it has nothing to take hold of. */
+    background: transparent;
+  }
+`;
+
 const Spread = styled.img`
+  ${noTaking}
   width: 100%;
   height: auto;
   display: block;
@@ -265,7 +331,7 @@ const Chip = styled.button`
 
   &:hover { opacity: 1; }
 
-  img { width: 100%; height: auto; display: block; }
+  img { ${noTaking} width: 100%; height: auto; display: block; }
 `;
 
 const ClientAccess = () => {
@@ -353,6 +419,27 @@ const ClientAccess = () => {
      the slide being travelled to rather than from whichever one the window
      is passing over mid-flight. Retargeting an animation that is already
      running is fine - the browser picks up from where it has got to. */
+  /* Right-click Save Image, and the two shortcuts that save a page or turn
+     it into a PDF. Each is one obvious gesture away from a copy on a desk,
+     and each is cheap to refuse. None of this stops anyone determined - see
+     the note by `noTaking`. */
+  const refuse = useCallback((event) => {
+    event.preventDefault();
+    return false;
+  }, []);
+
+  useEffect(() => {
+    if (!folder) return undefined;
+    const onKey = (event) => {
+      const held = event.metaKey || event.ctrlKey;
+      if (!held) return;
+      const pressed = event.key.toLowerCase();
+      if (pressed === 's' || pressed === 'p') event.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [folder]);
+
   const jump = useCallback((index) => {
     const node = sheets.current[index];
     if (!node) return;
@@ -456,7 +543,8 @@ const ClientAccess = () => {
   }
 
   return (
-    <Shell>
+    <Shell onContextMenu={refuse} onDragStart={refuse}>
+      <NoPrint />
       <Frame>
         <Head>
           <Tab>MHZ&trade;</Tab>
@@ -476,15 +564,21 @@ const ClientAccess = () => {
                 <Caps>
                   {sheet.page} &nbsp;/&nbsp; {sheet.title}
                 </Caps>
-                <Spread
-                  src={`/client/${slug}/${sheet.file}`}
+                <Plate>
+                  <Spread
+                    src={`/client/${slug}/${sheet.file}`}
                   alt={sheet.title}
-                  /* The cover is what the page is judged on, so it is fetched
-                     straight away; the other thirteen wait until they are
-                     near. At ~580 KB a slide that is the difference between
-                     a page that opens and a page that downloads. */
-                  loading={index === 0 ? 'eager' : 'lazy'}
-                />
+                    draggable={false}
+                    onContextMenu={refuse}
+                    onDragStart={refuse}
+                    /* The cover is what the page is judged on, so it is
+                       fetched straight away; the other thirteen wait until
+                       they are near. At ~580 KB a slide, that is the
+                       difference between a page that opens and a page that
+                       downloads. */
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                  />
+                </Plate>
               </Sheet>
             ))}
           </Deck>
@@ -501,7 +595,14 @@ const ClientAccess = () => {
             aria-label={`Page ${sheet.page}, ${sheet.title}`}
             aria-current={index === here ? 'true' : undefined}
           >
-            <img src={`/client/${slug}/thumbs/${sheet.file}`} alt="" loading="lazy" />
+            <img
+              src={`/client/${slug}/thumbs/${sheet.file}`}
+              alt=""
+              loading="lazy"
+              draggable={false}
+              onContextMenu={refuse}
+              onDragStart={refuse}
+            />
           </Chip>
         ))}
       </Rail>
