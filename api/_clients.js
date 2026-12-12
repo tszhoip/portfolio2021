@@ -24,12 +24,12 @@ export const CLIENTS = {
        list them as downloads. This one is a presentation, so it is read,
        not downloaded. */
     kind: 'deck',
-    /* Stamps the viewer's name and the date faintly across every slide.
-       It prevents nothing - a screenshot cannot be prevented - but the mark
-       travels inside the screenshot, so a leaked image says who it was sent
-       to and when. That is the part that changes behaviour: resharing stops
-       being anonymous. Set false for a client who should see it clean. */
-    watermark: true,
+    /* Off: the deck reads clean. Setting this true stamps the client's name
+       and the date faintly across every slide - it prevents nothing, since
+       a screenshot cannot be prevented, but the mark travels inside the
+       screenshot, so a leaked image says who it was sent to and when. The
+       machinery stays in place either way; this is the only switch. */
+    watermark: false,
     files: [
       { page: '01', title: 'Cover', file: '01-cover.jpg' },
       { page: '02', title: 'Index', file: '02-index.jpg' },
