@@ -19,19 +19,23 @@
  * - thumbnailHover: (optional) path to hover/mobile alternate image
  * - hasContent: true if project has metadata/images, false if placeholder
  * - wide: (optional) card spans the full row below 900px instead of sitting 2-up
+ *
+ * Size and shape on the Home wall are NOT set here. They come from a card's
+ * position in this list, through the repeating placement table in
+ * components/layout/wall.js - so reordering this array rearranges the wall,
+ * and adding a tenth project needs no decision about the other nine.
  */
 
 export const projects = [
   {
-    id: 1,
-    title: 'Canoo, Brand',
-    name: 'Canoo Brand',
-    kind: 'Brand Identity, Visual Identity',
-    thumbnail: '/images/canoo-brand/thumb.jpg',
-    thumbnailHover: '/images/canoo-brand/thumb-hover.jpg',
+    id: 3,
+    title: 'Aboard, Visual Identity',
+    name: 'Aboard',
+    kind: 'Brand identity',
+    thumbnail: '/images/aboard/thumb.jpg',
+    thumbnailHover: '/images/aboard/thumb-hover.jpg',
     hasContent: true,
-    wide: true,
-    route: '/work/canoo-brand'
+    route: '/work/aboard'
   },
   {
     id: 2,
@@ -44,14 +48,15 @@ export const projects = [
     route: '/work/canoo-system'
   },
   {
-    id: 3,
-    title: 'Aboard, Visual Identity',
-    name: 'Aboard',
-    kind: 'Brand identity',
-    thumbnail: '/images/aboard/thumb.jpg',
-    thumbnailHover: '/images/aboard/thumb-hover.jpg',
+    id: 1,
+    title: 'Canoo, Brand',
+    name: 'Canoo Brand',
+    kind: 'Brand Identity, Visual Identity',
+    thumbnail: '/images/canoo-brand/thumb.jpg',
+    thumbnailHover: '/images/canoo-brand/thumb-hover.jpg',
     hasContent: true,
-    route: '/work/aboard'
+    wide: true,
+    route: '/work/canoo-brand'
   },
   {
     id: 4,

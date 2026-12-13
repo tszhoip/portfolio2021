@@ -1,12 +1,11 @@
 import React from 'react';
 import styled from 'styled-components';
 import { BlockThumb } from '../component/Block';
-import { Container } from '../component/Core';
 import { Page } from '../components/layout/Page';
 import { Section } from '../components/layout/Section';
 import { BlockHero } from '../components/blocks/BlockHero';
 import { BlockB } from '../components/blocks/BlockB';
-import { CARD_WIDTH, CARD_WIDTH_WIDE } from '../components/layout/wall';
+import { placementFor, RATIO, GRID_FROM, ROW_GAP } from '../components/layout/wall';
 import projects from '../data/projects';
 
 /* The studio blurb. Every claim here is one the site itself can stand behind:
@@ -21,14 +20,36 @@ const BLURB = [
 
 const HERO_VIDEO = '/images/hero-placeholder.mp4';
 
-/* Left, not centred. The wall rarely divides evenly - nine cards two-up
-   leaves one over - and a centred row floats that last card into the middle
-   of the page, where it lines up with nothing and reads as a mistake. Set to
-   the left it stays on the same edge as every card above it and the short
-   row simply ends early, which is what a short row should look like. */
-const Wall = styled(Container)`
-  gap: ${(props) => props.theme.layout.gap.snug};
-  justify-content: flex-start;
+/* The wall.
+ *
+ * Two up until 1400, which covers every phone and tablet, then twelve
+ * columns. Left, not centred: the wall rarely divides evenly, and a centred
+ * short row floats its last card into the middle of the page where it lines
+ * up with nothing. Grid is left-packed by default, so this comes free. */
+const Wall = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+
+  /* Rows breathe, columns do not. 16px between cards in a row keeps them
+     reading as one row; 64px between rows is what separates one row from the
+     next, so the eye never has to work out which band a card belongs to.
+     Every width, not just the grid - a phone has the same problem and less
+     room to be ambiguous in. */
+  column-gap: ${(props) => props.theme.layout.gap.snug};
+  row-gap: ${ROW_GAP};
+
+  @media (min-width: ${GRID_FROM}) {
+    grid-template-columns: repeat(12, 1fr);
+  }
+`;
+
+/* One cell. Below the grid every card takes one of two columns; above it,
+   the span the project was given. The card inside is always 100% of its
+   cell, so nothing has to know the window width. */
+const Cell = styled.div`
+  @media (min-width: ${GRID_FROM}) {
+    grid-column: ${(props) => props.$start} / span ${(props) => props.$span};
+  }
 `;
 
 /* The statement band is as tall as the statement, plus a quarter of a screen
@@ -73,21 +94,26 @@ function Home() {
       </Section>
 
       <Section>
-        <Wall width={[1]} display="flex" flexDirection="row" flexWrap="wrap">
+        <Wall>
           {/* Dynamically render project cards from works/ folders */}
-          {projects.map((project) => (
-            <BlockThumb
-              key={project.id}
-              width={project.wide ? CARD_WIDTH_WIDE : CARD_WIDTH}
-              img={project.thumbnail}
-              imgHover={project.thumbnailHover}
-              to={project.route}
-              title={project.title}
-              name={project.name}
-              kind={project.kind}
-              opacity={project.hasContent ? 1 : 0.5}
-            />
-          ))}
+          {projects.map((project, index) => {
+            const at = placementFor(index);
+            return (
+            <Cell key={project.id} $start={at.start} $span={at.span}>
+              <BlockThumb
+                width="100%"
+                ratio={RATIO[at.ratio]}
+                img={project.thumbnail}
+                imgHover={project.thumbnailHover}
+                to={project.route}
+                title={project.title}
+                name={project.name}
+                kind={project.kind}
+                opacity={project.hasContent ? 1 : 0.5}
+              />
+            </Cell>
+            );
+          })}
         </Wall>
       </Section>
     </Page>

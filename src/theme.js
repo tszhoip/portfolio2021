@@ -63,6 +63,7 @@ const gap = { ...steps };
 // a phone actually has.
 const ratio = {
   portrait: '4 / 5',
+  square: '1 / 1',
   landscape: '5 / 4',
 };
 

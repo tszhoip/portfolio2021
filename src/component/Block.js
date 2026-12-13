@@ -132,11 +132,31 @@ const Frame = styled.div`
     width: 100%;
     overflow: hidden;
     background-color: #f5f5f5;
-    aspect-ratio: ${(props) => props.theme.layout.ratio.portrait};
 
-    @media (min-width: ${(props) => props.theme.breakpoints.M}) {
-        aspect-ratio: ${(props) => props.theme.layout.ratio.landscape};
-    }
+    ${(props) => (props.$ratio
+    /* Given a ratio, the card follows the wall's three-step shape: square on
+       a phone, landscape on a tablet, and on a wide screen whatever shape the
+       project was set. */
+    ? css`
+        aspect-ratio: ${props.theme.layout.ratio.square};
+
+        @media (min-width: ${props.theme.breakpoints.S}) {
+            aspect-ratio: ${props.theme.layout.ratio.landscape};
+        }
+
+        @media (min-width: ${props.theme.breakpoints.L}) {
+            aspect-ratio: ${props.$ratio};
+        }
+      `
+    /* Given none, the card keeps the shape it always had. Work and anything
+       else reading this component are untouched by the new wall. */
+    : css`
+        aspect-ratio: ${props.theme.layout.ratio.portrait};
+
+        @media (min-width: ${props.theme.breakpoints.M}) {
+            aspect-ratio: ${props.theme.layout.ratio.landscape};
+        }
+      `)}
 `
 
 const Shot = styled.img`
@@ -303,7 +323,7 @@ export const BlockFooter = () => {
 
 
 export const BlockThumb = (props) => {
-  const { width, imgHover, title, name, kind, opacity = 1, ...restProps } = props;
+  const { width, imgHover, title, name, kind, opacity = 1, ratio, ...restProps } = props;
   const [isHovered, setIsHovered] = useState(false);
   const [isNarrow, setIsNarrow] = useState(false);
 
@@ -351,7 +371,7 @@ export const BlockThumb = (props) => {
           <Kind>{line2}</Kind>
         </Label>
 
-        <Frame>
+        <Frame $ratio={ratio}>
           <Shot src={displayImage} alt={title} loading="lazy" />
         </Frame>
       </ThumbLink>
