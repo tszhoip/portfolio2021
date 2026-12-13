@@ -36,6 +36,11 @@ const FRAME = '1px';
    width more than the index does. */
 const RAIL_FROM = (props) => props.theme.breakpoints.M; /* 900 */
 
+/* The bar's height. Named once because three things depend on it: the bar
+   itself, the scroll offset that stops a slide tucking under it, and the
+   rail beside it. Set as a number so they cannot drift apart. */
+const HEAD_H = '32px';
+
 /* Friction, not protection - and worth being honest about which.
  *
  * A screenshot cannot be prevented on the web. There is no API for it: the
@@ -94,11 +99,17 @@ const Shell = styled.div`
   box-sizing: border-box;
   background-color: ${(props) => props.theme.colors.white};
   font-family: ${(props) => props.theme.layout.uiStack};
-  padding: ${(props) => props.theme.layout.space.tight};
+  /* Flush to the top-left corner. The inset that used to sit there pushed
+     the deck away from the two edges a reader's eye starts from, and bought
+     nothing: the frame's own rule already separates the document from the
+     window. Padding is kept on the right and bottom, where the rail needs
+     room and the last slide needs somewhere to end. */
+  padding: 0 ${(props) => props.theme.layout.space.tight}
+    ${(props) => props.theme.layout.space.tight} 0;
 
   @media (min-width: ${RAIL_FROM}) {
-    padding: ${(props) => props.theme.layout.space.snug};
-    padding-right: calc(${RAIL} + ${(props) => props.theme.layout.space.snug} * 2);
+    padding: 0 calc(${RAIL} + ${(props) => props.theme.layout.space.snug} * 2)
+      ${(props) => props.theme.layout.space.snug} 0;
   }
 `;
 
@@ -108,26 +119,27 @@ const Shell = styled.div`
 const Frame = styled.div`
   border: ${FRAME} solid ${(props) => props.theme.colors.blk70};
   background-color: ${(props) => props.theme.colors.white};
-  min-height: calc(100dvh - ${(props) => props.theme.layout.space.tight} * 2);
+  min-height: calc(100dvh - ${(props) => props.theme.layout.space.tight});
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
 
   @media (min-width: ${RAIL_FROM}) {
-    min-height: calc(100dvh - ${(props) => props.theme.layout.space.snug} * 2);
+    min-height: calc(100dvh - ${(props) => props.theme.layout.space.snug});
   }
 `;
 
-/* Tabs. Rounded only at the top, sitting ON the rule rather than above it, so
-   the header reads as the top edge of a folder. The reference overlaps them
-   by a few pixels and gives each a soft shadow - the overlap is the detail
-   that sells it, so the second tab pulls left over the first. */
+/* The header: the two labels, then the hint and the position counter. */
 const Head = styled.header`
   display: flex;
-  align-items: flex-end;
+  height: ${HEAD_H};
+  box-sizing: border-box;
+  /* Centred, not bottom-aligned: with a set height the labels sit in the
+     middle of the bar rather than hanging off its lower edge. */
+  align-items: center;
   gap: 0;
-  padding: ${(props) => props.theme.layout.space.tight}
-    ${(props) => props.theme.layout.space.snug} 0;
+  padding: 0 ${(props) => props.theme.layout.space.snug} 0
+    ${(props) => props.theme.layout.space.snug};
   border-bottom: ${FRAME} solid ${(props) => props.theme.colors.blk70};
 
   /* Sticky, because the counter on the right is the only thing telling a
@@ -140,24 +152,21 @@ const Head = styled.header`
   background-color: ${(props) => props.theme.colors.white};
 `;
 
+/* Plain labels. These were drawn as overlapping folder tabs - rounded tops,
+   hairline borders, a soft shadow, each tucked under the last. It was a
+   costume: nothing here is a tab, neither one is clickable, and nothing
+   switches when you look at them. Set as plain text they say the same thing
+   without promising an interaction that does not exist. */
 const Tab = styled(Caps)`
-  padding: 9px 14px 8px;
-  border: ${FRAME} solid ${(props) => props.theme.colors.blk70};
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  background-color: ${(props) => props.theme.colors.white};
-  box-shadow: 0 -1px 3px rgba(15, 15, 16, 0.06);
-  /* Sits over the rule below it rather than on top of it. */
-  margin-bottom: -${FRAME};
+  padding-right: ${(props) => props.theme.layout.space.snug};
   white-space: nowrap;
 
-  /* Each tab tucks under the one before, the way a row of file dividers does. */
-  & + & { margin-left: -6px; }
+  /* The client's name is the one that matters; the studio's is the prefix. */
+  &:first-child { color: ${(props) => props.theme.colors.blk50}; }
 `;
 
 const Meta = styled(Caps)`
   margin-left: auto;
-  padding-bottom: ${(props) => props.theme.layout.space.tight};
   color: ${(props) => props.theme.colors.blk50};
 `;
 
@@ -167,7 +176,6 @@ const Meta = styled(Caps)`
 const Hint = styled(Caps)`
   display: none;
   color: ${(props) => props.theme.colors.blk70};
-  padding-bottom: ${(props) => props.theme.layout.space.tight};
   margin-left: auto;
 
   @media (min-width: ${RAIL_FROM}) {
@@ -179,13 +187,12 @@ const Hint = styled(Caps)`
   & + * { margin-left: ${(props) => props.theme.layout.space.snug}; }
 `;
 
+/* No padding. The slides run to the frame's rule on every side, so the
+   hairline is the only edge in the layout and the images get the full width
+   of it. The gate below sets its own margins, since a login form flush
+   against a border is not the same thing as a slide flush against one. */
 const Body = styled.div`
   flex: 1;
-  padding: ${(props) => props.theme.layout.space.snug};
-
-  @media (min-width: ${RAIL_FROM}) {
-    padding: ${(props) => props.theme.layout.space.loose};
-  }
 `;
 
 /* ---- the gate ---- */
@@ -253,13 +260,16 @@ const Deck = styled.div`
   gap: ${(props) => props.theme.layout.gap.loose};
 `;
 
+/* One slide. The page number and title that used to sit above it are gone:
+   the slides carry their own numbering in the artwork, the sticky counter
+   gives the position, and the rail gives the overview - three answers to a
+   question that was only asked once. */
 const Sheet = styled.figure`
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: ${(props) => props.theme.layout.gap.tight};
-  /* So a jump from the rail does not tuck the caption under the window edge. */
-  scroll-margin-top: 56px;
+  /* So a jump from the rail does not tuck the slide under the sticky head. */
+  scroll-margin-top: ${HEAD_H};
 `;
 
 /* A pane of glass over each slide.
@@ -295,7 +305,11 @@ const Spread = styled.img`
   display: block;
   aspect-ratio: 16 / 9;
   background-color: ${(props) => props.theme.colors.gre10};
-  border: ${FRAME} solid ${(props) => props.theme.colors.blk70};
+  /* A rule underneath and nowhere else. A full box around every slide drew
+     fourteen frames inside one frame; the slides are already rectangles of
+     artwork on white and did not need outlining. What they do need is a
+     line saying where one ends and the next begins. */
+  border-bottom: ${FRAME} solid ${(props) => props.theme.colors.blk70};
   box-sizing: border-box;
 `;
 
@@ -602,9 +616,6 @@ const ClientAccess = () => {
                   sheets.current[index] = node;
                 }}
               >
-                <Caps>
-                  {sheet.page} &nbsp;/&nbsp; {sheet.title}
-                </Caps>
                 <Plate $stamp={mark}>
                   <Spread
                     src={`/client/${slug}/${sheet.file}`}
