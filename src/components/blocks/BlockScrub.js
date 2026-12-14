@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 
 /**
  * BlockScrub - a video whose playhead is the cursor.
@@ -25,8 +25,22 @@ const Holder = styled.div`
   position: relative;
   width: 100%;
   box-sizing: border-box;
-  aspect-ratio: ${(props) => props.$ratio};
   overflow: hidden;
+
+  /* Given children, the block is a bed for them: they set its height and the
+     film fills whatever that turns out to be. Given none, it is a block in
+     its own right and the ratio sets the height. The listener stays on this
+     element either way, which is the point of nesting the content rather
+     than layering it - a sibling laid over the film would swallow the
+     mousemove wherever it covered it, and the scrub would die under the
+     text. */
+  ${(props) => (props.$bed
+    ? css`
+        isolation: isolate;
+      `
+    : css`
+        aspect-ratio: ${props.$ratio};
+      `)}
 
   @media (hover: hover) {
     cursor: ew-resize;
@@ -37,11 +51,23 @@ const Film = styled.video`
   display: block;
   width: 100%;
   height: 100%;
+  ${(props) => props.$bed && css`
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  `}
   /* cover fills the block and crops whatever does not fit; contain keeps the
      whole frame and lets the panel show through where the shapes differ.
      Only matters when the ratio passed in is not the file's own. */
   object-fit: ${(props) => props.$fit};
   margin: 0;
+`;
+
+/* Children ride above the film. Position plus z-index rather than order
+   alone, so a child that paints its own background cannot slide under. */
+const Over = styled.div`
+  position: relative;
+  z-index: 1;
 `;
 
 /**
@@ -67,7 +93,9 @@ export const BlockScrub = ({
   ratio = '3 / 2',
   ease = DEFAULT_EASE,
   fit = 'cover',
+  children,
 }) => {
+  const bed = Boolean(children);
   const holderRef = useRef(null);
   const filmRef = useRef(null);
 
@@ -160,15 +188,18 @@ export const BlockScrub = ({
   }, [video, ease]);
 
   return (
-    <Holder ref={holderRef} $ratio={ratio}>
+    <Holder ref={holderRef} $ratio={ratio} $bed={bed}>
       <Film
         ref={filmRef}
         poster={poster}
         preload="none"
         muted
         playsInline
+        aria-hidden={bed ? 'true' : undefined}
         $fit={fit}
+        $bed={bed}
       />
+      {bed && <Over>{children}</Over>}
     </Holder>
   );
 };

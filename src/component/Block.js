@@ -7,6 +7,7 @@ import { base } from '../theme';
 import { Thumbnail, ThumbnailFont, Wrap, Button, Container } from './Core';
 import { Type } from '../components/layout/Type';
 import { Colophon } from '../components/blocks/Colophon';
+import { BlockScrub } from '../components/blocks/BlockScrub';
 
 export const Block = styled.div`
 background-color: ${(props) => props.theme.colors.gre10};
@@ -225,19 +226,25 @@ const BVideo = styled.video`
   ${layout};
 `;
 
-export const BlockVideo = (props) => {
+/* 3/2 only because that is what every clip here used to be. The frame is
+   object-fit: cover, so a shape that is not the file's own silently crops it
+   - a 16:9 clip in a 3:2 frame is the wider of the two, so it fills the
+   height and loses about a sixth of its width, eight per cent off each
+   side. On a brand guide that is the artwork. Pass the file's own
+   dimensions and nothing is cut. */
+export const BlockVideo = ({ video, ratio = '3 / 2' }) => {
   return (
     <ThemeProvider theme={base}>
       <BVideo
-        src={props.video}
+        src={video}
         p="none"
         autoPlay={true}
         muted={true}
         loop={true}
         playsInline={true}
-        style={{ aspectRatio: '3 / 2' }}
+        style={{ aspectRatio: ratio }}
         onError={(e) => {
-          console.error('Video failed to load:', props.video);
+          console.error('Video failed to load:', video);
           e.target.style.display = 'none';
         }}
       />
@@ -310,13 +317,27 @@ export const BlockMenu = (props) => {
 
 
 
-/* The footer is the colophon: see components/blocks/Colophon.js. The name
-   stays BlockFooter because App.js and the page wrappers ask for it by that
-   name, and what the footer IS changed, not where it goes. */
+/* The footer is a film over the colophon: see components/blocks/Colophon.js
+   and components/blocks/BlockScrub.js. The name stays BlockFooter because
+   App.js and the page wrappers ask for it by that name, and what the footer
+   IS changed, not where it goes. */
+
+/* The film is the footer's ground, not a band above it: the colophon sits
+   inside the scrub block so the whole footer is one surface the cursor runs
+   along. Height comes from the colophon, so the footer is never taller than
+   what it has to say.
+
+   contain, not cover: the clip is a drawing, and a drawing cropped to a band
+   is a fragment of itself. Letterboxing it keeps the whole figure, which is
+   the thing worth seeing. */
+const FOOTER_FILM = '/images/01-video-1.mp4';
+
 export const BlockFooter = () => {
   return (
     <ThemeProvider theme={base}>
-      <Colophon />
+      <BlockScrub video={FOOTER_FILM} fit="contain">
+        <Colophon />
+      </BlockScrub>
     </ThemeProvider>
   )
 };

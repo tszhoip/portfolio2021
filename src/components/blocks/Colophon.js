@@ -74,7 +74,10 @@ const FROM_1280 = (props) => props.theme.breakpoints.M;
 const Panel = styled.footer`
   width: 100%;
   box-sizing: border-box;
-  background-color: ${(props) => props.theme.colors.white};
+  /* Transparent, not white: the footer's ground is the film behind it (see
+     component/Block.js). A white panel here would cover the thing it sits
+     on. */
+  background-color: transparent;
   color: ${(props) => props.theme.colors.blk00};
 `;
 
@@ -83,7 +86,11 @@ const Field = styled.div`
   max-width: ${(props) => props.theme.maxWidth};
   margin: 0 auto;
   box-sizing: border-box;
-  padding: ${(props) => props.theme.layout.space.snug};
+  /* 16px at the sides, matching every other page, and one step up the
+     scale above and below - a footer wants air over it more than it
+     wants air beside it. */
+  padding: ${(props) => props.theme.layout.space.loose}
+    ${(props) => props.theme.layout.space.snug};
   display: grid;
   /* minmax(0, 1fr), not 1fr: a line longer than its column - the email and the
      sign-off both are, at the narrow end of every band - would otherwise widen

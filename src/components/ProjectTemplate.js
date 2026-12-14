@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { BlockImg, BlockVideo, BlockMenu } from "../component/Block";
+import { BlockImg, BlockVideo } from "../component/Block";
 import { Container } from "../component/Core";
 import { ThemeProvider } from "styled-components";
 import styled from "styled-components";
@@ -47,14 +47,6 @@ const SubNavWrapper = styled.div`
   position: sticky;
   bottom: 0;
   z-index: 101;
-`;
-
-const MainMenuWrapper = styled.div`
-  width: 100%;
-  position: sticky;
-  bottom: 0;
-  z-index: 101;
-  background-color: #f5f5f5;
 `;
 
 /**
@@ -138,7 +130,13 @@ export const ProjectTemplate = ({ projectNumber }) => {
                     />
                   );
                 } else if (media.type === "video") {
-                  return <BlockVideo key={index} video={media.url} />;
+                  return (
+                    <BlockVideo
+                      key={index}
+                      video={media.url}
+                      ratio={media.ratio}
+                    />
+                  );
                 } else if (media.type === "scrub") {
                   return (
                     <BlockScrub
@@ -187,10 +185,6 @@ export const ProjectTemplate = ({ projectNumber }) => {
             />
           </FeaturedProjectsWrapper>
 
-          {/* Main Menu - Sticky to bottom of featured projects section */}
-          <MainMenuWrapper>
-            <BlockMenu />
-          </MainMenuWrapper>
         </FeaturedProjectsSectionWrapper>
       </Container>
     </ThemeProvider>

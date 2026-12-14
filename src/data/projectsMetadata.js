@@ -27,6 +27,7 @@ const canooMedia = '/images/canoo-brand';
 const lululemonMedia = '/images/lululemon-brand';
 const runIdMedia = '/images/lululemon-run-id';
 const systemMedia = '/images/canoo-system';
+const aboardMedia = '/images/aboard';
 
 export const projectsMetadata = {
   1: {
@@ -105,7 +106,24 @@ export const projectsMetadata = {
     descEN: 'Aboard is an RV company that has a whole new idea for EV RV. We created a distinctive visual identity that captures their innovative approach to electric recreational vehicles. The design reflects their commitment to combining adventure with sustainability, establishing a strong brand presence in the emerging EV RV market.',
     descCN: 'Aboard是一家电动房车公司，拥有全新的电动房车理念。我们创建了一个独特的视觉形象，捕捉了他们对电动房车的创新方法。该设计反映了他们将冒险与可持续性相结合的承诺，在新兴电动房车市场中建立了强大的品牌形象。',
     type: 'Logo Design',
-    feature: true
+    feature: true,
+    /* Hard rendered from the folder: every file listed once, in order, so the
+       page makes exactly the requests it needs instead of probing for names
+       that may not exist. Re-render this list when the folder changes.
+
+       Without it this project fell back to discovery, which only ever looks
+       for `<n>-vid.mp4` - so the brand guide below, named for what it is,
+       was invisible to it, and slot 3 was simply a hole. Ratios are the
+       files' own pixel dimensions, so a card holds its shape before the
+       image arrives and the page does not jump as it loads. */
+    media: [
+      { type: 'image', file: `${aboardMedia}/1.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${aboardMedia}/2.jpg`, ratio: '1806 / 1200' },
+      { type: 'video', url: `${aboardMedia}/3-brandguide.mp4`, ratio: '1280 / 720' },
+      { type: 'image', file: `${aboardMedia}/4.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${aboardMedia}/5.jpg`, ratio: '1806 / 1200' },
+      { type: 'image', file: `${aboardMedia}/6.jpg`, ratio: '1800 / 1200' },
+    ],
   },
   4: {
     slug: 'coco-robotics',
