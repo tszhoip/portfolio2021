@@ -16,7 +16,9 @@
  * "Canoo Brand / Brand Identity, Visual Identity" is what the wall says about
  * it, and two of the titles never carried a discipline at all.
  * - thumbnail: public path to thumbnail
- * - thumbnailHover: (optional) path to hover/mobile alternate image
+ * - thumbnailHover: (optional) the frame the card actually shows. A .jpg
+ *   renders as an image; a .mp4 renders as a silent looping video.
+ * - thumbnailPoster: (optional) still frame held until a .mp4 loads
  * - hasContent: true if project has metadata/images, false if placeholder
  * - wide: (optional) card spans the full row below 900px instead of sitting 2-up
  *
@@ -53,7 +55,11 @@ export const projects = [
     name: 'Canoo Brand',
     kind: 'Brand Identity, Visual Identity',
     thumbnail: '/images/canoo-brand/thumb.jpg',
-    thumbnailHover: '/images/canoo-brand/thumb-hover.jpg',
+    /* The only card on the wall that moves. A still frame of the same shot
+       stands in until the file arrives, so the card is never an empty grey
+       box and never jumps. */
+    thumbnailHover: '/images/canoo-brand/thumb-hover.mp4',
+    thumbnailPoster: '/images/canoo-brand/thumb-hover.jpg',
     hasContent: true,
     wide: true,
     route: '/work/canoo-brand'

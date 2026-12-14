@@ -35,6 +35,7 @@ function Work() {
           width={project.wide ? CARD_WIDTH_WIDE : CARD_WIDTH}
           img={project.thumbnail}
           imgHover={project.thumbnailHover}
+          imgPoster={project.thumbnailPoster}
           to={project.route}
           title={project.title}
           name={project.name}

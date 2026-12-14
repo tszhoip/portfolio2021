@@ -105,6 +105,7 @@ function Home() {
                 ratio={RATIO[at.ratio]}
                 img={project.thumbnail}
                 imgHover={project.thumbnailHover}
+                imgPoster={project.thumbnailPoster}
                 to={project.route}
                 title={project.title}
                 name={project.name}

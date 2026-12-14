@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import styled, { ThemeProvider, css } from "styled-components";
 import { color, space, layout, flexbox, position, width, zIndex } from "styled-system";
@@ -344,56 +344,72 @@ export const BlockFooter = () => {
 
 
 export const BlockThumb = (props) => {
-  const { width, imgHover, title, name, kind, opacity = 1, ratio, ...restProps } = props;
-  const [isHovered, setIsHovered] = useState(false);
-  const [isNarrow, setIsNarrow] = useState(false);
+  const { width, imgHover, imgPoster, title, name, kind, opacity = 1, ratio, ...restProps } = props;
 
-  /* The alternate frame is the only thing here that needs JS: it is a change
-     of src, which CSS cannot make. The width it watches is the M token, not a
-     900 written out again - the card's own ratio turns over at the same
-     place, and the two have to agree. */
-  useEffect(() => {
-    const query = window.matchMedia(`(max-width: ${parseInt(base.breakpoints.M, 10) - 1}px)`);
-    const read = () => setIsNarrow(query.matches);
-
-    read();
-    query.addEventListener('change', read);
-    return () => query.removeEventListener('change', read);
-  }, []);
-
-  /* Warms the alternate frame so the swap on hover is instant rather than a
-     blank beat while it downloads. Nothing reads the result - it is the
-     browser cache that is being written to, not any state here. */
-  useEffect(() => {
-    if (!imgHover) return;
-    const warm = new Image();
-    warm.src = imgHover;
-  }, [imgHover]);
-
-  /* No pointer on a narrow screen, so there is no hover to reveal the second
-     frame with; it simply shows instead of the first. */
-  const displayImage = (isNarrow || isHovered) && imgHover ? imgHover : props.img;
+  /* One frame, always the better one.
+  
+     These cards used to swap on hover: the client's logo on a flat field,
+     and under the cursor the work itself. That put the weaker image in
+     front - a wall of logos is a client list, where a wall of photographed
+     work is a portfolio - and it showed the good one only to visitors with
+     a pointer, so on a phone the reveal never happened at all. Two
+     experiences, and the better one was the hidden, conditional, minority
+     case.
+  
+     So the second frame is simply the frame. imgHover keeps its name
+     because the field in projects.js and the files on disk are still called
+     hover; the name is now about where these images came from, not when
+     they show. Nothing here needs state, a media query or a preload any
+     more: the card is markup. */
+  const displayImage = imgHover || props.img;
   const fallback = splitTitle(title);
   const line1 = name || fallback.name;
   const line2 = kind !== undefined ? kind : fallback.kind;
 
+  /* A frame may be a moving one. The field is still called hover and still
+     holds one path; the extension decides which element renders it, so a
+     project becomes a film by changing its file and nothing else.
+
+     It renders through Shot either way, via `as`. The hover lift lives on
+     ThumbLink as `&:hover ${Shot}`, which matches on Shot's own class - so
+     a second styled component for video would have been a second class the
+     hover rule does not know, and the one card that moves would have been
+     the one card that does not answer the cursor.
+
+     Silent, looping, inline, and started by the browser rather than by a
+     click: a card is not a player, it has no controls, and a wall that
+     made noise would be indefensible. */
+  const isFilm = /\.mp4($|\?)/i.test(displayImage || '');
+
+  const media = isFilm
+    ? {
+        as: 'video',
+        src: displayImage,
+        poster: imgPoster,
+        autoPlay: true,
+        loop: true,
+        muted: true,
+        playsInline: true,
+        /* Metadata only. Nine cards load on this page and this is the one
+           that weighs two megabytes; the poster carries the card until the
+           browser decides the clip is worth fetching. */
+        preload: 'metadata',
+        /* The label above already names the project. To a screen reader
+           this is a decorative loop of the same thing. */
+        'aria-hidden': 'true',
+      }
+    : { src: displayImage, alt: title, loading: 'lazy' };
+
   return (
     <ThemeProvider theme={base}>
-      <ThumbLink
-        {...restProps}
-        width={width}
-        to={props.to}
-        $dim={opacity}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
+      <ThumbLink {...restProps} width={width} to={props.to} $dim={opacity}>
         <Label>
           <Name>{line1}</Name>
           <Kind>{line2}</Kind>
         </Label>
 
         <Frame $ratio={ratio}>
-          <Shot src={displayImage} alt={title} loading="lazy" />
+          <Shot {...media} />
         </Frame>
       </ThumbLink>
     </ThemeProvider>
