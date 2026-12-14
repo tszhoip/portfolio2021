@@ -50,9 +50,18 @@ const Scrim = styled.div`
   justify-content: center;
   padding: ${(props) => props.theme.layout.space.snug};
   background-color: rgba(15, 15, 16, 0.25);
+  /* Dims the page without swallowing it. A fixed sheet across the viewport
+     catches every click on its way down, so the menu was painted, readable
+     and dead - and a visitor who arrived on a shared link, with no history
+     to go back to, had no way off the page but closing the tab. The gate is
+     meant to withhold one project, not the site. Clicks pass through to the
+     menu underneath; the panel below takes its own back. The veiled content
+     stays unclickable on its own pointer-events, not on this. */
+  pointer-events: none;
 `;
 
 const Panel = styled.form`
+  pointer-events: auto;
   width: 100%;
   max-width: 320px;
   box-sizing: border-box;
