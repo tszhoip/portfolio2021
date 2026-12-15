@@ -5,131 +5,200 @@ import archive from '../../data/archive';
 /**
  * BlockArchiveStrip - older work, still in rotation.
  *
- * A single row that drifts left for as long as the page is open. No arrows,
- * no dots, nothing to operate: the wall above is where you choose something,
- * and this is the shelf you walk past on the way out. Older projects stay
- * visible without asking for the attention the nine current ones get.
+ * A row that drifts left for as long as the page is open. No arrows, no
+ * dots, nothing to operate: the wall above is where you choose something,
+ * and this is the shelf you walk past on the way out.
  *
- * The images keep their own proportions. Every one is set to the same
- * height and allowed whatever width that gives it, so the row comes out
- * uneven on purpose - a tall one next to a wide one next to a square. Made
- * uniform it would read as a second, smaller wall, and the wall above
- * already does that job better.
+ * The scatter is not scattered.
+ * ----------------------------
+ * The row looks irregular and is not. Every image sits in an identical
+ * cell - same width, same height, same gap, every time - and what varies
+ * is only how much of that cell the image takes up and where in it the
+ * image sits. A narrow picture in a fixed-width cell leaves air down both
+ * sides, and that air is the whole effect.
  *
- * The list comes from data/archive.js, which is written by
- * scripts/render-archive.js from whatever sits in public/images/archive.
- * Drop 11.jpg in the folder and it joins the row; nothing here needs
- * editing, and the row has the pixel size of every image before it loads,
- * so it holds its shape instead of jolting as each one arrives.
+ * Done the obvious way instead - every image set to one height, widths
+ * falling where they may - you get a solid ribbon. Dense, tidy, and
+ * nothing like this: with no empty space in the band there is nothing for
+ * the pictures to be scattered IN.
+ *
+ * Two lanes do the vertical. A cell either holds its image at the top or
+ * centres it, on a repeating top-top-centre beat. The two lanes overlap
+ * through the middle of the band rather than reading as two rows, which
+ * is what makes it weave instead of stack.
+ *
+ * The list comes from data/archive.js, written by scripts/render-archive.js
+ * from whatever is in public/images/archive. Drop 11.jpg in the folder and
+ * it joins the row; nothing here needs editing. Where it lands is decided
+ * by its position, not by the file - so the beat holds no matter how many
+ * images there are, and nobody has to choose a size when adding one.
  */
 
-const GAP = '16px';
+const GAP = 16;
 
 /* Pixels a second on a wide screen. Slow enough to read as drift rather
-   than as a thing playing at you, and slow enough that an image is on
-   screen long enough to be looked at.
+   than as something playing at you.
 
-   The lap is timed off the wide band, so on a narrow screen - where the
-   images are shorter and the lap is therefore shorter - the same number of
-   seconds covers less ground and the row drifts slower. That is the right
-   way round: less width to cross, less hurry to cross it. */
+   The lap is timed off the widest cell, so on a narrow screen - where the
+   cells are smaller and the lap is shorter - the same seconds cover less
+   ground and the row drifts slower. That is the right way round: less
+   width to cross, less hurry to cross it. */
 const SPEED = 40;
 
-/* The row is one band tall and the images fill it. Smaller than a card on
-   the wall above, because this is a footnote to it. */
-const BAND = '200px';
-const BAND_WIDE = '260px';
+const CELL = { wide: 320, mid: 250, small: 190 };
+const TRACK = { wide: 520, mid: 400, small: 320 };
+
+/* Where each image sits and how much room it gets, read off its position.
+ *
+ * Six entries, then it repeats, on a top-top-centre beat. Both measures are
+ * a share - of the cell across, of the band down - so one pair of numbers
+ * governs every screen and the proportions survive the breakpoints.
+ *
+ * Width matters as much as height, and it is the one easy thing to get
+ * wrong. Leave every slot at the full width of its cell and the pictures
+ * line up down both edges with no air beside them, which is the uniform
+ * ribbon this layout exists to avoid. The slots have to be NARROWER than
+ * the cell, by varying amounts, and centred in it - the leftover is the
+ * scatter. Three widths against the cell: full, about three quarters,
+ * about half.
+ *
+ * A short set on purpose. Genuinely arbitrary sizes in a moving row read
+ * as sloppy; a few reused ones read as chosen. */
+const PLACEMENT = [
+  { lane: 'top',    width: '100%', height: '46%' },
+  { lane: 'top',    width: '48%',  height: '35%' },
+  { lane: 'centre', width: '74%',  height: '73%' },
+  { lane: 'top',    width: '48%',  height: '35%' },
+  { lane: 'top',    width: '100%', height: '46%' },
+  { lane: 'centre', width: '74%',  height: '58%' },
+];
+
+const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
 
 const slide = keyframes`
   from { transform: translate3d(0, 0, 0); }
-  /* Half, not all. The list is rendered twice and the animation moves
-     exactly one copy, so the moment it loops the second copy is sitting
-     where the first began and the seam cannot be seen. */
+  /* Half, not all. The list is rendered twice and this moves exactly one
+     copy, so the moment it loops the second copy is sitting where the
+     first began and the seam cannot be seen. */
   to   { transform: translate3d(-50%, 0, 0); }
 `;
 
 const Frame = styled.div`
   width: 100%;
-  overflow: hidden;
-  /* The row is wider than the page by design; this keeps it from giving
+  /* The row is wider than the page by design; this is what stops it giving
      every page on the site a horizontal scrollbar. */
+  overflow: hidden;
 `;
 
 const Track = styled.div`
   display: flex;
-  align-items: center;
-  gap: ${GAP};
+  /* Cells hang from the top of the band. The lane, not the flex box, is
+     what lifts an image down into the middle - otherwise every cell would
+     centre and there would be no beat. */
+  align-items: flex-start;
+  gap: ${GAP}px;
   width: max-content;
+  height: ${TRACK.small}px;
+
+  @media (min-width: ${(props) => props.theme.breakpoints[0]}) {
+    height: ${TRACK.mid}px;
+  }
+
+  @media (min-width: ${(props) => props.theme.breakpoints[2]}) {
+    height: ${TRACK.wide}px;
+  }
 
   /* linear, not eased: an eased marquee speeds up and slows down every
      lap, which turns a drift into a pulse. */
   animation: ${(props) => css`${slide} ${props.$seconds}s linear infinite`};
 
   /* A row that never stops is a real problem for some people - it pulls the
-     eye away from whatever they are trying to read, and for a few it is
-     enough to cause nausea. If the system says they want less motion, the
-     row simply stands still. Everything is still there to look at. */
+     eye off whatever they are reading, and for a few it is enough to cause
+     nausea. If the system asks for less motion the row simply stands
+     still, and everything is still there to look at. */
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 `;
 
-const Shot = styled.img`
-  display: block;
-  height: ${BAND};
-  width: auto;
-  object-fit: cover;
-  background-color: ${(props) => props.theme.colors.gre10};
-  /* Held back a touch, like the cards on the wall, so the row sits behind
-     the current work rather than competing with it. */
-  opacity: 0.9;
+const Cell = styled.div`
+  flex: 0 0 auto;
+  width: ${CELL.small}px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: ${(props) => (props.$lane === 'centre' ? 'center' : 'flex-start')};
+
+  @media (min-width: ${(props) => props.theme.breakpoints[0]}) {
+    width: ${CELL.mid}px;
+  }
 
   @media (min-width: ${(props) => props.theme.breakpoints[2]}) {
-    height: ${BAND_WIDE};
+    width: ${CELL.wide}px;
   }
 `;
 
+/* The slot is a fixed box: a set share of the cell across and of the band
+   down, centred in the cell by the flex box above. The picture is contained
+   inside it, so the slot is the same size whatever lands in it and the row
+   cannot jump as images arrive. */
+const Slot = styled.div`
+  width: ${(props) => props.$width};
+  height: ${(props) => props.$height};
+`;
+
+const Shot = styled.img`
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* contain, not cover. Cover would crop every picture to the slot and
+     hand back the uniform ribbon this layout exists to avoid; contain lets
+     a tall picture stay narrow and leave air beside it. */
+  object-fit: contain;
+  object-position: center;
+  /* Held back a touch, like the cards on the wall above, so the row sits
+     behind the current work rather than competing with it. */
+  opacity: 0.9;
+`;
+
 export const BlockArchiveStrip = ({ images = archive }) => {
-  /* Nothing in the folder, nothing on the page. An empty band with a
-     heading over it says the site is broken; saying nothing says there is
-     nothing here yet, which is true. */
+  /* Nothing in the folder, nothing on the page. An empty band under a
+     heading says the site is broken; saying nothing says there is nothing
+     here yet, which is true. */
   if (!images.length) return null;
 
-  /* Width of one pass, so the speed is a speed rather than a duration -
-     add five images and the row gets longer, not faster. Measured off the
-     files' own pixel sizes, scaled to the band. */
-  const band = parseInt(BAND_WIDE, 10);
-  const gap = parseInt(GAP, 10);
-  const pass = images.reduce((total, img) => total + (img.width / img.height) * band + gap, 0);
+  /* One lap is the cells, not the pictures - they are all the same size
+     now - so the speed stays a speed as the archive grows. */
+  const pass = images.length * (CELL.wide + GAP);
   const seconds = Math.max(20, Math.round(pass / SPEED));
 
+  const run = (keySuffix, hidden) =>
+    images.map((image, index) => {
+      const at = placementFor(index);
+      return (
+        <Cell key={`${image.src}${keySuffix}`} $lane={at.lane} aria-hidden={hidden}>
+          <Slot $width={at.width} $height={at.height}>
+            <Shot
+              src={image.src}
+              alt=""
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+            />
+          </Slot>
+        </Cell>
+      );
+    });
+
   /* Twice. The animation travels exactly one copy's width, so the row is
-     never seen to end. aria-hidden on the second: it is the same pictures
-     again, and a screen reader should not read the archive twice. */
+     never seen to end. The second copy is hidden from screen readers: it
+     is the same pictures again. */
   return (
     <Frame>
       <Track $seconds={seconds}>
-        {images.map((img) => (
-          <Shot
-            key={img.src}
-            src={img.src}
-            alt=""
-            width={img.width}
-            height={img.height}
-            loading="lazy"
-          />
-        ))}
-        {images.map((img) => (
-          <Shot
-            key={`${img.src}-again`}
-            src={img.src}
-            alt=""
-            width={img.width}
-            height={img.height}
-            aria-hidden="true"
-            loading="lazy"
-          />
-        ))}
+        {run('', undefined)}
+        {run('-again', 'true')}
       </Track>
     </Frame>
   );
