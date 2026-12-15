@@ -65,19 +65,26 @@ const TRACK = { wide: 520, mid: 400, small: 320 };
  * A short set on purpose. Genuinely arbitrary sizes in a moving row read
  * as sloppy; a few reused ones read as chosen.
  *
- * The spread was pulled in by a quarter from the first cut, which ran
- * 48-100 across and 35-73 down. Every value keeps its distance from the
- * average and gives up a quarter of it, so the averages have not moved and
- * the beat is the same - the row simply stops lurching between a very
- * small picture and a very large one. Widths now span 54-94, heights
- * 40-68. To open it back up, push the numbers away from 74 and 53. */
+ * Set from the sizes the slots should come out at on a wide screen -
+ * 200-300 across, 225-350 down - divided by the cell and the band to get
+ * back to shares. That is why they are not round numbers: 62.5% of a 320
+ * cell is exactly 200px. Read them as the pixels they were chosen as.
+ *
+ *     width   62.5%  78.1%  93.8%     ->  200  250  300
+ *     height  43.3%  50.1%  57.9%  67.3%  ->  225  260  301  350
+ *
+ * Both ranges have been narrowing: 48-100 / 35-73 at first, then 54-94 /
+ * 40-68, now this. The floor came up each time, which is the part that
+ * matters - a slot far smaller than its neighbours is what made the row
+ * look unsettled rather than varied. Change the band or the cell and these
+ * shares hold their proportions; change the pixels above and they do not. */
 const PLACEMENT = [
-  { lane: 'top',    width: '94%', height: '48%' },
-  { lane: 'top',    width: '54%', height: '40%' },
-  { lane: 'centre', width: '74%', height: '68%' },
-  { lane: 'top',    width: '54%', height: '40%' },
-  { lane: 'top',    width: '94%', height: '48%' },
-  { lane: 'centre', width: '74%', height: '57%' },
+  { lane: 'top',    width: '93.8%', height: '50.1%' },
+  { lane: 'top',    width: '62.5%', height: '43.3%' },
+  { lane: 'centre', width: '78.1%', height: '67.3%' },
+  { lane: 'top',    width: '62.5%', height: '43.3%' },
+  { lane: 'top',    width: '93.8%', height: '50.1%' },
+  { lane: 'centre', width: '78.1%', height: '57.9%' },
 ];
 
 const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
