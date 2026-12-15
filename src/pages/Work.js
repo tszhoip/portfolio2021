@@ -36,6 +36,7 @@ function Work() {
           img={project.thumbnail}
           imgHover={project.thumbnailHover}
           imgPoster={project.thumbnailPoster}
+          locked={project.locked}
           to={project.route}
           title={project.title}
           name={project.name}

@@ -1,3 +1,5 @@
+import { projectsMetadata } from './projectsMetadata';
+
 /**
  * Projects Configuration
  *
@@ -20,6 +22,11 @@
  *   renders as an image; a .mp4 renders as a silent looping video.
  * - thumbnailPoster: (optional) still frame held until a .mp4 loads
  * - hasContent: true if project has metadata/images, false if placeholder
+ *
+ * `locked` is NOT written here. It lives beside the project's content in
+ * projectsMetadata.js, which is where BlockPasswordGate reads it, and is
+ * joined on below. One source, so the card and the gate cannot come to
+ * disagree about which work is held back.
  * - wide: (optional) card spans the full row below 900px instead of sitting 2-up
  *
  * Size and shape on the Home wall are NOT set here. They come from a card's
@@ -143,4 +150,14 @@ export const projectLabel = (id) => {
   return { name: project.name || project.title || '', kind: project.kind || '' };
 };
 
-export default projects;
+/* Every project, carrying whether its page is gated. The card uses it to
+   stay at rest under the cursor: a lift is an invitation, and a project
+   that will ask for a password before it shows anything should not make
+   one. The link still works and still shows the hand - the gate is where
+   the asking belongs, not the thumbnail. */
+const withLock = projects.map((project) => ({
+  ...project,
+  locked: Boolean(projectsMetadata[project.id]?.locked),
+}));
+
+export default withLock;

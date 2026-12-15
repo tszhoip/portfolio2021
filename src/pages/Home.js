@@ -103,6 +103,7 @@ function Home() {
               <BlockThumb
                 width="100%"
                 ratio={RATIO[at.ratio]}
+                locked={project.locked}
                 img={project.thumbnail}
                 imgHover={project.thumbnailHover}
                 imgPoster={project.thumbnailPoster}

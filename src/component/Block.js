@@ -187,13 +187,21 @@ const ThumbLink = styled(Link)`
        offer than a quiet one. */
     opacity: ${(props) => props.$dim};
 
-    &:hover ${Shot} {
-        opacity: 1;
-    }
+    /* The lift, on cards that take it. A locked card stays at rest - it is
+       still a link and still shows the hand, it just does not brighten,
+       because brightening is an invitation and the page behind it will ask
+       for a password before it shows anything. Which projects are locked is
+       read from data/projectsMetadata.js, the same field the gate itself
+       reads, so the two cannot disagree. Unlocked is the default. */
+    ${(props) => props.$hover && css`
+        &:hover ${Shot} {
+            opacity: 1;
+        }
 
-    &:hover ${Label} {
-        opacity: ${LABEL_HOVER};
-    }
+        &:hover ${Label} {
+            opacity: ${LABEL_HOVER};
+        }
+    `}
 `
 
 /* A card falls back to splitting its title on the comma when it is given no
@@ -344,7 +352,7 @@ export const BlockFooter = () => {
 
 
 export const BlockThumb = (props) => {
-  const { width, imgHover, imgPoster, title, name, kind, opacity = 1, ratio, ...restProps } = props;
+  const { width, imgHover, imgPoster, title, name, kind, opacity = 1, ratio, locked, ...restProps } = props;
 
   /* One frame, always the better one.
   
@@ -402,7 +410,7 @@ export const BlockThumb = (props) => {
 
   return (
     <ThemeProvider theme={base}>
-      <ThumbLink {...restProps} width={width} to={props.to} $dim={opacity}>
+      <ThumbLink {...restProps} width={width} to={props.to} $dim={opacity} $hover={!locked}>
         <Label>
           <Name>{line1}</Name>
           <Kind>{line2}</Kind>
