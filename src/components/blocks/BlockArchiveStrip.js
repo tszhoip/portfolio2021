@@ -52,8 +52,8 @@ const SPEED = 40;
    band has to stand taller than the tallest slot by enough for the centre
    lane to have somewhere to drop to. Shrink the band towards the tallest
    slot and the two lanes creep into line, which is the weave gone. */
-const CELL = { wide: 640, mid: 420, small: 280 };
-const TRACK = { wide: 1000, mid: 650, small: 440 };
+const CELL = { wide: 768, mid: 480, small: 300 };
+const TRACK = { wide: 900, mid: 580, small: 380 };
 
 /* The narrow sizes stopped scaling with the wide one here. Carried up in
    proportion the cell would be 380px on a 375px phone - wider than the
@@ -80,31 +80,33 @@ const TRACK = { wide: 1000, mid: 650, small: 440 };
  * as sloppy; a few reused ones read as chosen.
  *
  * Set from the sizes the slots should come out at on a wide screen -
- * 400-600 across, 500-800 down - divided by the cell and the band to get
+ * 480-720 across and 480-720 down - divided by the cell and the band to get
  * back to shares. Read them as the pixels they were chosen as.
  *
- *     width   62.5%  78.1%  93.8%         ->  400  500  600
- *     height  50.0%  58.6%  68.3%  80.0%  ->  500  586  683  800
+ *     width   62.5%  78.1%  93.8%         ->  480  600  720
+ *     height  53.3%  61.0%  69.6%  80.0%  ->  480  549  626  720
  *
- * The row has doubled twice: 154-320 across at first, then 200-300,
- * 300-400, now 400-600. At this size it is no longer something glimpsed
- * under the wall - two and a bit cells cross a 1500px window, and the
- * band is taller than the window itself on most laptops. The top lane and
- * the foot of the centre lane cannot both be on screen, so the weave
- * between them is a thing the layout does rather than a thing anyone
- * sees. Worth knowing before trusting the lane numbers at this size: they
- * are still doing their work, just out of view.
+ * Across and down now run the same 480-720, which is what lets a slot be
+ * landscape, square or portrait instead of leaning one way: 720x549,
+ * 480x480, 600x720, 480x480, 720x549, 600x626. The shape of a slot is a
+ * choice again rather than a consequence of the band being taller than the
+ * cell is wide.
+ *
+ * The band is 900 to the cell's 768, so it is no longer taller than the
+ * window - the whole row can be seen at once again, which the last size
+ * could not manage. Six cells of real pictures, about two of them across a
+ * 1500px window.
  *
  * Changing these numbers alone will not resize the row: they are shares,
  * so they only say how much of the cell and the band a slot takes. The
  * pixels live in CELL and TRACK above. */
 const PLACEMENT = [
-  { lane: 'top',    width: '93.8%', height: '58.6%' },
-  { lane: 'top',    width: '62.5%', height: '50.0%' },
+  { lane: 'top',    width: '93.8%', height: '61.0%' },
+  { lane: 'top',    width: '62.5%', height: '53.3%' },
   { lane: 'centre', width: '78.1%', height: '80.0%' },
-  { lane: 'top',    width: '62.5%', height: '50.0%' },
-  { lane: 'top',    width: '93.8%', height: '58.6%' },
-  { lane: 'centre', width: '78.1%', height: '68.3%' },
+  { lane: 'top',    width: '62.5%', height: '53.3%' },
+  { lane: 'top',    width: '93.8%', height: '61.0%' },
+  { lane: 'centre', width: '78.1%', height: '69.6%' },
 ];
 
 const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
@@ -160,9 +162,17 @@ const Cell = styled.div`
   width: ${CELL.small}px;
   height: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: ${(props) => (props.$lane === 'centre' ? 'center' : 'flex-start')};
+  /* Only the horizontal job: hold the group in the middle of the cell so the
+     leftover width falls evenly either side of the picture. The vertical job
+     belongs to the group, which is where the lane lives.
+
+     justify-content, not align-items. This is a row, so align-items would
+     centre the group top to bottom - which looks like nothing at all, since
+     the group already stands the full height - and leave it pinned to the
+     left, with every picture's left edge on the same line and all the air
+     piled up on the right. That is the grid look this layout is for
+     avoiding, and it is invisible until you measure it. */
+  justify-content: center;
 
   @media (min-width: ${(props) => props.theme.breakpoints[0]}) {
     width: ${CELL.mid}px;
@@ -173,13 +183,61 @@ const Cell = styled.div`
   }
 `;
 
-/* The slot is a fixed box: a set share of the cell across and of the band
-   down, centred in the cell by the flex box above. The picture is contained
-   inside it, so the slot is the same size whatever lands in it and the row
-   cannot jump as images arrive. */
-const Slot = styled.div`
+/* Picture and words travel together: this is what the lane positions, and it
+   is the slot's width rather than the cell's so the caption lines up with the
+   left edge of the picture above it, the way the labels do on the wall.
+   Centring the caption under the picture instead would be the only centred
+   type on the site.
+
+   It stands the full height of the band for two reasons. It is what the
+   slot's percentage height is a percentage OF - against an auto-height
+   parent a percentage has nothing to measure against and the slot collapses
+   onto the picture, which is exactly what happened the first time this
+   wrapper went in. And it is what gives the lane room to work: top hangs the
+   pair from the top of the band, centre floats it, caption included, the way
+   the reference does it. */
+const Group = styled.div`
   width: ${(props) => props.$width};
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: ${(props) => (props.$lane === 'centre' ? 'center' : 'flex-start')};
+`;
+
+/* The slot is a fixed box: the group's full width and a set share of the
+   band. The picture is contained inside it, so the slot is the same size
+   whatever lands in it and the row cannot jump as images arrive. */
+const Slot = styled.div`
+  width: 100%;
   height: ${(props) => props.$height};
+  /* A flex child will shrink below its stated height to make room for the
+     caption; this is the slot holding the size it was given. */
+  flex: 0 0 auto;
+`;
+
+/* The site's small type, the same setting as the card labels on the wall and
+   every line in the footer: Geist Regular at 10, set solid, tracked half a
+   pixel. One size of small, everywhere. */
+const Caption = styled.div`
+  margin-top: ${GAP}px;
+  font-family: ${(props) => props.theme.layout.uiStack};
+  font-weight: ${(props) => props.theme.layout.uiRegular};
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  color: #000000;
+`;
+
+const Title = styled.div`
+  text-transform: uppercase;
+`;
+
+/* Held open even when there is nothing in it, so a piece with no second line
+   does not sit a line shorter than its neighbours and knock the row about.
+   The same reason the wall's cards do it. */
+const Subtitle = styled.div`
+  min-height: 10px;
+  margin-top: 4px;
 `;
 
 const Shot = styled.img`
@@ -211,16 +269,28 @@ export const BlockArchiveStrip = ({ images = archive }) => {
     images.map((image, index) => {
       const at = placementFor(index);
       return (
-        <Cell key={`${image.src}${keySuffix}`} $lane={at.lane} aria-hidden={hidden}>
-          <Slot $width={at.width} $height={at.height}>
-            <Shot
-              src={image.src}
-              alt=""
-              width={image.width}
-              height={image.height}
-              loading="lazy"
-            />
-          </Slot>
+        <Cell key={`${image.src}${keySuffix}`} aria-hidden={hidden}>
+          <Group $width={at.width} $lane={at.lane}>
+            <Slot $height={at.height}>
+              <Shot
+                src={image.src}
+                alt=""
+                width={image.width}
+                height={image.height}
+                loading="lazy"
+              />
+            </Slot>
+            {/* No words, no caption - an empty label under a picture reads
+                as something that failed to load. The words come from
+                archive.csv; a picture with no row in the sheet simply goes
+                without. */}
+            {(image.title || image.subtitle) && (
+              <Caption>
+                <Title>{image.title}</Title>
+                <Subtitle>{image.subtitle}</Subtitle>
+              </Caption>
+            )}
+          </Group>
         </Cell>
       );
     });
