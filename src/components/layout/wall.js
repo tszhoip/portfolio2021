@@ -65,10 +65,12 @@ export const PLACEMENT = [
   { start: 1,  span: 4, ratio: 'portrait'  },
   { start: 5,  span: 4, ratio: 'portrait'  },
   { start: 10, span: 3, ratio: 'landscape' },
-  /* row 3 - columns 4 and 8 open. The only row that is not all portrait:
-     wide, then square, then tall, left to right. */
+  /* row 3 - column 4 open. Takes row 1's widths, and differs from it only
+     in the first card, which lies down where row 1 stands up. The two tall
+     cards run to the right-hand edge, so the row closes up where the two
+     above it leave a gap. */
   { start: 1,  span: 3, ratio: 'landscape' },
-  { start: 5,  span: 3, ratio: 'square'    },
+  { start: 5,  span: 4, ratio: 'portrait'  },
   { start: 9,  span: 4, ratio: 'portrait'  },
 ];
 
