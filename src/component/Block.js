@@ -182,10 +182,12 @@ const ThumbLink = styled(Link)`
     gap: ${(props) => props.theme.layout.gap.tight};
     text-decoration: none;
     color: inherit;
-    /* A card with nothing behind it yet is held back as a whole - the label
-       with it, because a readable name on an unreachable page is a worse
-       offer than a quiet one. */
-    opacity: ${(props) => props.$dim};
+    /* No card is held back. One used to be: a project whose folder was
+       still empty rendered the whole card at half strength, label and all.
+       On a wall where every frame is a photograph that read as a fault in
+       the picture rather than as a state of the project, and it took the
+       one card it touched out of the row it was meant to sit in. A project
+       either belongs on the wall or it does not. */
 
     /* The lift, on cards that take it. A locked card stays at rest - it is
        still a link and still shows the hand, it just does not brighten,
@@ -352,7 +354,7 @@ export const BlockFooter = () => {
 
 
 export const BlockThumb = (props) => {
-  const { width, imgHover, imgPoster, title, name, kind, opacity = 1, ratio, locked, ...restProps } = props;
+  const { width, imgHover, imgPoster, title, name, kind, ratio, locked, ...restProps } = props;
 
   /* One frame, always the better one.
   
@@ -410,7 +412,7 @@ export const BlockThumb = (props) => {
 
   return (
     <ThemeProvider theme={base}>
-      <ThumbLink {...restProps} width={width} to={props.to} $dim={opacity} $hover={!locked}>
+      <ThumbLink {...restProps} width={width} to={props.to} $hover={!locked}>
         <Label>
           <Name>{line1}</Name>
           <Kind>{line2}</Kind>

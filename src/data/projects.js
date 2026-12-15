@@ -21,7 +21,9 @@ import { projectsMetadata } from './projectsMetadata';
  * - thumbnailHover: (optional) the frame the card actually shows. A .jpg
  *   renders as an image; a .mp4 renders as a silent looping video.
  * - thumbnailPoster: (optional) still frame held until a .mp4 loads
- * - hasContent: true if project has metadata/images, false if placeholder
+ * - hasContent: true if project has metadata/images, false if placeholder.
+ *   Nothing renders from this any more - cards are no longer dimmed for
+ *   it - so it is a note about the folder, not a switch.
  *
  * `locked` is NOT written here. It lives beside the project's content in
  * projectsMetadata.js, which is where BlockPasswordGate reads it, and is

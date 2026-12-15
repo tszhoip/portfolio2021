@@ -41,7 +41,6 @@ function Work() {
           title={project.title}
           name={project.name}
           kind={project.kind}
-          opacity={project.hasContent ? 1 : 0.5}
         />
       ))}
     </Wall>
