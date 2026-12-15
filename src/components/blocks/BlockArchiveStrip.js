@@ -63,14 +63,21 @@ const TRACK = { wide: 520, mid: 400, small: 320 };
  * about half.
  *
  * A short set on purpose. Genuinely arbitrary sizes in a moving row read
- * as sloppy; a few reused ones read as chosen. */
+ * as sloppy; a few reused ones read as chosen.
+ *
+ * The spread was pulled in by a quarter from the first cut, which ran
+ * 48-100 across and 35-73 down. Every value keeps its distance from the
+ * average and gives up a quarter of it, so the averages have not moved and
+ * the beat is the same - the row simply stops lurching between a very
+ * small picture and a very large one. Widths now span 54-94, heights
+ * 40-68. To open it back up, push the numbers away from 74 and 53. */
 const PLACEMENT = [
-  { lane: 'top',    width: '100%', height: '46%' },
-  { lane: 'top',    width: '48%',  height: '35%' },
-  { lane: 'centre', width: '74%',  height: '73%' },
-  { lane: 'top',    width: '48%',  height: '35%' },
-  { lane: 'top',    width: '100%', height: '46%' },
-  { lane: 'centre', width: '74%',  height: '58%' },
+  { lane: 'top',    width: '94%', height: '48%' },
+  { lane: 'top',    width: '54%', height: '40%' },
+  { lane: 'centre', width: '74%', height: '68%' },
+  { lane: 'top',    width: '54%', height: '40%' },
+  { lane: 'top',    width: '94%', height: '48%' },
+  { lane: 'centre', width: '74%', height: '57%' },
 ];
 
 const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
