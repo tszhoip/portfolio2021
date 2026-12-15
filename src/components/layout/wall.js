@@ -40,30 +40,36 @@ export const COLUMNS = 12;
 
 /* Where each card sits, read off the layout rather than inferred.
  *
- * Six placements, then it repeats - two rows of three, the second row a
- * mirror of the first. Explicit column starts, because the empty columns are
- * INSIDE the rows, not at the end of them: column 4 is left open on the odd
- * rows and column 9 on the even ones. Auto-flow cannot do that. It packs
- * left and pushes every gap to the right-hand edge, which is a different
- * layout that happens to use the same widths.
+ * Nine placements, one per card, written three to a row so the file reads
+ * the way the page does. Explicit column starts, because the empty columns
+ * are INSIDE the rows, not at the end of them. Auto-flow cannot do that: it
+ * packs left and pushes every gap to the right-hand edge, which is a
+ * different layout that happens to use the same widths.
  *
- * Position decides the shape, not the project. A wall where each project
- * carries its own size drifts every time one is added; a wall with a repeat
- * absorbs a tenth project without anyone re-deciding the other nine.
+ * Position decides shape and width, never the project. A wall where each
+ * project carries its own size drifts every time one is added, and the
+ * layout stops being readable in one place. This stayed true through the
+ * third row wanting a shape of its own: the row is written here rather than
+ * pushed down into the entries it happens to hold today, so reordering
+ * projects reorders pictures and leaves the wall standing.
  *
- * A project may still name a `ratio` of its own and win. That is the exception
- * the rule above is worth having: the span stays with the position, so a card
- * can only ever change its height, never its width or where its row starts -
- * the wall cannot be pulled out of true by one entry. Use it when the picture
- * demands it, not to decorate; every project that stays silent follows the
- * table, which is still where the wall is read. */
+ * It still repeats. A tenth project wraps to the first placement, which is a
+ * reasonable guess and a visible one - the moment the wall wants a fourth
+ * row of its own, it gets three more lines here. */
 export const PLACEMENT = [
+  /* row 1 - column 4 open */
   { start: 1,  span: 3, ratio: 'portrait'  },
   { start: 5,  span: 4, ratio: 'portrait'  },
   { start: 9,  span: 4, ratio: 'portrait'  },
+  /* row 2 - column 9 open */
   { start: 1,  span: 4, ratio: 'portrait'  },
   { start: 5,  span: 4, ratio: 'portrait'  },
   { start: 10, span: 3, ratio: 'landscape' },
+  /* row 3 - columns 4 and 8 open. The only row that is not all portrait:
+     wide, then square, then tall, left to right. */
+  { start: 1,  span: 3, ratio: 'landscape' },
+  { start: 5,  span: 3, ratio: 'square'    },
+  { start: 9,  span: 4, ratio: 'portrait'  },
 ];
 
 export const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];

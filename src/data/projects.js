@@ -19,8 +19,6 @@
  * - thumbnailHover: (optional) the frame the card actually shows. A .jpg
  *   renders as an image; a .mp4 renders as a silent looping video.
  * - thumbnailPoster: (optional) still frame held until a .mp4 loads
- * - ratio: (optional) 'portrait' | 'square' | 'landscape', overriding the
- *   shape the home wall's placement table would have given this card
  * - hasContent: true if project has metadata/images, false if placeholder
  * - wide: (optional) card spans the full row below 900px instead of sitting 2-up
  *
@@ -109,11 +107,6 @@ export const projects = [
     title: 'lululemon, Brand',
     name: 'Lululemon',
     kind: 'Brand identity, Art direction',
-    /* Overrides the placement table's shape for this card alone (see
-       components/layout/wall.js). The frame is a wide photograph of a room;
-       stood up in the table's 4:5 it lost nearly half its width to the crop,
-       and the room went with it. */
-    ratio: 'landscape',
     thumbnail: '/images/lululemon-brand/thumb.jpg',
     thumbnailHover: '/images/lululemon-brand/thumb-hover.jpg',
     hasContent: true,
