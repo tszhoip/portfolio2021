@@ -45,8 +45,15 @@ const GAP = 16;
    width to cross, less hurry to cross it. */
 const SPEED = 40;
 
-const CELL = { wide: 320, mid: 250, small: 190 };
-const TRACK = { wide: 520, mid: 400, small: 320 };
+/* The cell and the band. Everything in PLACEMENT is a share of these two,
+   so this pair is the only place the whole row is resized.
+
+   They are not free numbers: the widest slot has to fit the cell, and the
+   band has to stand taller than the tallest slot by enough for the centre
+   lane to have somewhere to drop to. Shrink the band towards the tallest
+   slot and the two lanes creep into line, which is the weave gone. */
+const CELL = { wide: 430, mid: 335, small: 255 };
+const TRACK = { wide: 650, mid: 500, small: 400 };
 
 /* Where each image sits and how much room it gets, read off its position.
  *
@@ -66,25 +73,29 @@ const TRACK = { wide: 520, mid: 400, small: 320 };
  * as sloppy; a few reused ones read as chosen.
  *
  * Set from the sizes the slots should come out at on a wide screen -
- * 200-300 across, 225-350 down - divided by the cell and the band to get
- * back to shares. That is why they are not round numbers: 62.5% of a 320
- * cell is exactly 200px. Read them as the pixels they were chosen as.
+ * 300-400 across, 350-450 down - divided by the cell and the band to get
+ * back to shares. That is why they are not round numbers: 69.8% of a 430
+ * cell is 300px. Read them as the pixels they were chosen as.
  *
- *     width   62.5%  78.1%  93.8%     ->  200  250  300
- *     height  43.3%  50.1%  57.9%  67.3%  ->  225  260  301  350
+ *     width   69.8%  81.4%  93.0%         ->  300  350  400
+ *     height  53.8%  58.2%  63.2%  69.2%  ->  350  378  411  450
  *
- * Both ranges have been narrowing: 48-100 / 35-73 at first, then 54-94 /
- * 40-68, now this. The floor came up each time, which is the part that
- * matters - a slot far smaller than its neighbours is what made the row
- * look unsettled rather than varied. Change the band or the cell and these
- * shares hold their proportions; change the pixels above and they do not. */
+ * The row has been through three sizes. It began small and jumpy at
+ * 154-320 across, settled at 200-300, and is now 300-400 - bigger each
+ * time and tighter each time, the floor rising faster than the ceiling.
+ * Ten images at this size is a shelf of real pictures rather than a strip
+ * of thumbnails, which is what the archive is for.
+ *
+ * Changing these numbers alone will not resize the row: they are shares,
+ * so they only say how much of the cell and the band a slot takes. The
+ * pixels live in CELL and TRACK above. */
 const PLACEMENT = [
-  { lane: 'top',    width: '93.8%', height: '50.1%' },
-  { lane: 'top',    width: '62.5%', height: '43.3%' },
-  { lane: 'centre', width: '78.1%', height: '67.3%' },
-  { lane: 'top',    width: '62.5%', height: '43.3%' },
-  { lane: 'top',    width: '93.8%', height: '50.1%' },
-  { lane: 'centre', width: '78.1%', height: '57.9%' },
+  { lane: 'top',    width: '93.0%', height: '58.2%' },
+  { lane: 'top',    width: '69.8%', height: '53.8%' },
+  { lane: 'centre', width: '81.4%', height: '69.2%' },
+  { lane: 'top',    width: '69.8%', height: '53.8%' },
+  { lane: 'top',    width: '93.0%', height: '58.2%' },
+  { lane: 'centre', width: '81.4%', height: '63.2%' },
 ];
 
 const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
