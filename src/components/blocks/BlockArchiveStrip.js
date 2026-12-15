@@ -260,8 +260,21 @@ const Shot = styled.img`
      placement, so every picture in a lane now rests on the same line and
      only their tops vary - which is why the reference does it this way. The
      leftover room moves above the picture, where it reads as air rather
-     than as a mistake. */
-  object-position: 50% 100%;
+     than as a mistake.
+
+     Left, for the same reason, and this is where we part from the
+     reference. It centres horizontally - 50% 100% - and can afford to,
+     because every one of its boxes is cut to its own picture's ratio, so
+     there is no spare width inside a box to centre within. These slots are
+     a few fixed shapes shared by whatever lands in them, so a portrait
+     picture in a square slot does have spare width - about 48px a side -
+     and centring it leaves the caption, which starts at the slot's edge,
+     hanging out to the left of the picture it belongs to. Pinning the
+     picture to the slot's left edge puts the two on one line. The spare
+     width goes to the right, and the scatter is unharmed: it never came
+     from inside the slot, it comes from the slot sitting centred in a
+     wider cell. */
+  object-position: 0% 100%;
   /* Held back a touch, like the cards on the wall above, so the row sits
      behind the current work rather than competing with it. */
   opacity: 0.9;
