@@ -248,7 +248,20 @@ const Shot = styled.img`
      hand back the uniform ribbon this layout exists to avoid; contain lets
      a tall picture stay narrow and leave air beside it. */
   object-fit: contain;
-  object-position: center;
+  /* Bottom, not centre, and this is the line that puts the caption where it
+     belongs. The slot is a fixed box and the picture is contained inside it,
+     so a landscape picture in a square slot leaves a band of empty slot
+     under it - about 96px on a 480 slot - and a caption measured from the
+     slot's edge ends up adrift that far below the picture, with the margin
+     on top of that. Sitting the picture on the floor of its slot closes
+     that gap to the margin alone, whatever shape turns up.
+
+     It also buys the row a baseline. The slot's foot is fixed per
+     placement, so every picture in a lane now rests on the same line and
+     only their tops vary - which is why the reference does it this way. The
+     leftover room moves above the picture, where it reads as air rather
+     than as a mistake. */
+  object-position: 50% 100%;
   /* Held back a touch, like the cards on the wall above, so the row sits
      behind the current work rather than competing with it. */
   opacity: 0.9;
