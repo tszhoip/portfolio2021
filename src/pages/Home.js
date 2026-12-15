@@ -5,6 +5,7 @@ import { Page } from '../components/layout/Page';
 import { Section } from '../components/layout/Section';
 import { BlockHero } from '../components/blocks/BlockHero';
 import { BlockB } from '../components/blocks/BlockB';
+import { BlockArchiveStrip } from '../components/blocks/BlockArchiveStrip';
 import { placementFor, RATIO, GRID_FROM, ROW_GAP } from '../components/layout/wall';
 import projects from '../data/projects';
 
@@ -26,6 +27,26 @@ const HERO_VIDEO = '/images/hero-placeholder.mp4';
  * columns. Left, not centred: the wall rarely divides evenly, and a centred
  * short row floats its last card into the middle of the page where it lines
  * up with nothing. Grid is left-packed by default, so this comes free. */
+/* The archive band. The label takes the page gutter so it lines up with
+   everything else that is set in type; the row below it does not, because
+   it is meant to run past the edge. */
+const ArchiveBand = styled.div`
+  padding-top: ${(props) => props.theme.layout.space.loose};
+  padding-bottom: ${(props) => props.theme.layout.space.loose};
+`;
+
+const ArchiveLabel = styled.div`
+  font-family: ${(props) => props.theme.layout.uiStack};
+  font-weight: ${(props) => props.theme.layout.uiRegular};
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: ${(props) => props.theme.colors.blk00};
+  padding: 0 ${(props) => props.theme.layout.space.snug};
+  margin-bottom: ${(props) => props.theme.layout.space.snug};
+`;
+
 const Wall = styled.div`
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -116,6 +137,18 @@ function Home() {
             );
           })}
         </Wall>
+      </Section>
+
+      {/* Older work, still in rotation. Bleed, because a row that drifts
+          needs to run off both edges - stopped inside the gutter it reads
+          as a thing that has got stuck rather than one passing through.
+          Last on the page on purpose: the nine above are what the studio
+          is asking to be judged on, and this is the back catalogue. */}
+      <Section bleed>
+        <ArchiveBand>
+          <ArchiveLabel>Archive</ArchiveLabel>
+          <BlockArchiveStrip />
+        </ArchiveBand>
       </Section>
     </Page>
   );

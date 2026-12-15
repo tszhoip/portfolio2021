@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import styled, { ThemeProvider } from 'styled-components';
 import { base } from '../theme';
+import archive from '../data/archive';
 import { Page } from '../components/layout/Page';
 import { Section } from '../components/layout/Section';
 import { EmptyState } from '../components/layout/EmptyState';
@@ -10,17 +11,20 @@ import { Type } from '../components/layout/Type';
  * Archive Page
  * Reached from the footer "Resource" link (/archive, /snap).
  *
- * Images are read straight from /public/images/archive/, named 1.jpg,
- * 2.jpg, ... using the same numeric-probe approach as MediaGalleryBuilder.
- * No API, no auth, nothing to expire.
+ * Images come from data/archive.js, which scripts/render-archive.js writes
+ * from whatever is in public/images/archive. No API, no auth, nothing to
+ * expire, and the same list the home page's rotation reads - one folder,
+ * read once, so the two can never disagree about what is in the archive.
  *
- * With the folder empty the page shows a closed state. Drop files in and it
- * swaps to the grid on its own.
+ * It used to find them by asking the server for 1.jpg, 2.jpg and so on
+ * until a batch came back empty. That worked, but every visitor paid for
+ * the guessing: a round trip per slot and a wall of 404s in the console,
+ * every time the page opened. Reading the folder at build time costs
+ * nothing at all here.
+ *
+ * With the folder empty the page shows a closed state. Drop files in, run
+ * the dev server or a build, and it swaps to the grid with no code change.
  */
-
-const MAX_IMAGES = 120;
-const BATCH = 12;
-const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
 const Grid = styled.div`
   display: grid;
@@ -51,71 +55,17 @@ const Tile = styled.div`
   }
 `;
 
-const exists = (src) =>
-  new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
-    img.src = src;
-  });
-
-const findAt = async (index) => {
-  for (const ext of EXTENSIONS) {
-    const src = `/images/archive/${index}.${ext}`;
-    // eslint-disable-next-line no-await-in-loop
-    if (await exists(src)) return src;
-  }
-  return null;
-};
-
-const discoverArchive = async () => {
-  const found = [];
-
-  for (let start = 1; start <= MAX_IMAGES; start += BATCH) {
-    const indexes = [];
-    for (let i = start; i < start + BATCH && i <= MAX_IMAGES; i += 1) {
-      indexes.push(i);
-    }
-
-    // eslint-disable-next-line no-await-in-loop
-    const results = await Promise.all(indexes.map(findAt));
-    const hits = results.filter(Boolean);
-    found.push(...hits);
-
-    // an entirely empty batch means we have run off the end
-    if (hits.length === 0) break;
-  }
-
-  return found;
-};
-
 function Snap() {
-  const [images, setImages] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const images = archive;
 
-  useEffect(() => {
-    let cancelled = false;
-
-    discoverArchive()
-      .then((found) => {
-        if (!cancelled) setImages(found);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // Nothing in /public/images/archive yet, so the page reads as closed.
-  // Dropping files in swaps this for the grid with no code change.
+  /* Nothing in public/images/archive yet, so the page reads as closed.
+     There is no loading state to wait through any more - the list is in
+     the bundle, so the page knows on its first frame whether it is empty. */
   if (images.length === 0) {
     return (
       <ThemeProvider theme={base}>
         <Page>
-          <EmptyState title="Archive" note={loading ? '' : 'Coming soon'} />
+          <EmptyState title="Archive" note="Coming soon" />
         </Page>
       </ThemeProvider>
     );
@@ -133,9 +83,15 @@ function Snap() {
 
         <Section bleed>
           <Grid>
-            {images.map((src) => (
-              <Tile key={src}>
-                <img src={src} alt="" loading="lazy" />
+            {images.map((image) => (
+              <Tile key={image.src}>
+                <img
+                  src={image.src}
+                  alt=""
+                  width={image.width}
+                  height={image.height}
+                  loading="lazy"
+                />
               </Tile>
             ))}
           </Grid>
