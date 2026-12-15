@@ -72,7 +72,11 @@ export const projects = [
     name: 'Coco Robotics',
     kind: 'Brand Identity, Branding, Web',
     thumbnail: '/images/coco-robotics/thumb.jpg',
-    thumbnailHover: '/images/coco-robotics/thumb-hover.jpg',
+    /* Moving, like Canoo Brand. A short loop rather than a long one - under
+       three seconds it reads as a thing that moves, where a long clip reads
+       as a film the visitor is being asked to watch standing in a grid. */
+    thumbnailHover: '/images/coco-robotics/thumb-hover.mp4',
+    thumbnailPoster: '/images/coco-robotics/thumb-hover.jpg',
     hasContent: true,
     wide: true,
     route: '/work/coco-robotics'
