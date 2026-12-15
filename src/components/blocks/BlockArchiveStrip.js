@@ -52,8 +52,15 @@ const SPEED = 40;
    band has to stand taller than the tallest slot by enough for the centre
    lane to have somewhere to drop to. Shrink the band towards the tallest
    slot and the two lanes creep into line, which is the weave gone. */
-const CELL = { wide: 430, mid: 335, small: 255 };
-const TRACK = { wide: 650, mid: 500, small: 400 };
+const CELL = { wide: 640, mid: 420, small: 280 };
+const TRACK = { wide: 1000, mid: 650, small: 440 };
+
+/* The narrow sizes stopped scaling with the wide one here. Carried up in
+   proportion the cell would be 380px on a 375px phone - wider than the
+   screen it sits on - so below the top breakpoint the cell is set to what
+   a phone can hold and the band follows it at the same 0.64 ratio. The
+   shares in PLACEMENT do the rest, which is the point of keeping them
+   shares: the row is laid out the same way at every size, just smaller. */
 
 /* Where each image sits and how much room it gets, read off its position.
  *
@@ -73,29 +80,31 @@ const TRACK = { wide: 650, mid: 500, small: 400 };
  * as sloppy; a few reused ones read as chosen.
  *
  * Set from the sizes the slots should come out at on a wide screen -
- * 300-400 across, 350-450 down - divided by the cell and the band to get
- * back to shares. That is why they are not round numbers: 69.8% of a 430
- * cell is 300px. Read them as the pixels they were chosen as.
+ * 400-600 across, 500-800 down - divided by the cell and the band to get
+ * back to shares. Read them as the pixels they were chosen as.
  *
- *     width   69.8%  81.4%  93.0%         ->  300  350  400
- *     height  53.8%  58.2%  63.2%  69.2%  ->  350  378  411  450
+ *     width   62.5%  78.1%  93.8%         ->  400  500  600
+ *     height  50.0%  58.6%  68.3%  80.0%  ->  500  586  683  800
  *
- * The row has been through three sizes. It began small and jumpy at
- * 154-320 across, settled at 200-300, and is now 300-400 - bigger each
- * time and tighter each time, the floor rising faster than the ceiling.
- * Ten images at this size is a shelf of real pictures rather than a strip
- * of thumbnails, which is what the archive is for.
+ * The row has doubled twice: 154-320 across at first, then 200-300,
+ * 300-400, now 400-600. At this size it is no longer something glimpsed
+ * under the wall - two and a bit cells cross a 1500px window, and the
+ * band is taller than the window itself on most laptops. The top lane and
+ * the foot of the centre lane cannot both be on screen, so the weave
+ * between them is a thing the layout does rather than a thing anyone
+ * sees. Worth knowing before trusting the lane numbers at this size: they
+ * are still doing their work, just out of view.
  *
  * Changing these numbers alone will not resize the row: they are shares,
  * so they only say how much of the cell and the band a slot takes. The
  * pixels live in CELL and TRACK above. */
 const PLACEMENT = [
-  { lane: 'top',    width: '93.0%', height: '58.2%' },
-  { lane: 'top',    width: '69.8%', height: '53.8%' },
-  { lane: 'centre', width: '81.4%', height: '69.2%' },
-  { lane: 'top',    width: '69.8%', height: '53.8%' },
-  { lane: 'top',    width: '93.0%', height: '58.2%' },
-  { lane: 'centre', width: '81.4%', height: '63.2%' },
+  { lane: 'top',    width: '93.8%', height: '58.6%' },
+  { lane: 'top',    width: '62.5%', height: '50.0%' },
+  { lane: 'centre', width: '78.1%', height: '80.0%' },
+  { lane: 'top',    width: '62.5%', height: '50.0%' },
+  { lane: 'top',    width: '93.8%', height: '58.6%' },
+  { lane: 'centre', width: '78.1%', height: '68.3%' },
 ];
 
 const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
