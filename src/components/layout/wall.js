@@ -49,7 +49,14 @@ export const COLUMNS = 12;
  *
  * Position decides the shape, not the project. A wall where each project
  * carries its own size drifts every time one is added; a wall with a repeat
- * absorbs a tenth project without anyone re-deciding the other nine. */
+ * absorbs a tenth project without anyone re-deciding the other nine.
+ *
+ * A project may still name a `ratio` of its own and win. That is the exception
+ * the rule above is worth having: the span stays with the position, so a card
+ * can only ever change its height, never its width or where its row starts -
+ * the wall cannot be pulled out of true by one entry. Use it when the picture
+ * demands it, not to decorate; every project that stays silent follows the
+ * table, which is still where the wall is read. */
 export const PLACEMENT = [
   { start: 1,  span: 3, ratio: 'portrait'  },
   { start: 5,  span: 4, ratio: 'portrait'  },

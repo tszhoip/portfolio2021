@@ -98,11 +98,14 @@ function Home() {
           {/* Dynamically render project cards from works/ folders */}
           {projects.map((project, index) => {
             const at = placementFor(index);
+            /* Shape from the project where it names one, otherwise from the
+               table. Span and start are never overridden - only height moves. */
+            const shape = project.ratio || at.ratio;
             return (
             <Cell key={project.id} $start={at.start} $span={at.span}>
               <BlockThumb
                 width="100%"
-                ratio={RATIO[at.ratio]}
+                ratio={RATIO[shape]}
                 img={project.thumbnail}
                 imgHover={project.thumbnailHover}
                 imgPoster={project.thumbnailPoster}
