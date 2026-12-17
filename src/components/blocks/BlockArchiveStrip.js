@@ -1,13 +1,29 @@
-import React from 'react';
-import styled, { css, keyframes } from 'styled-components';
+import React, { useEffect, useRef } from 'react';
+import styled from 'styled-components';
 import archive from '../../data/archive';
 
 /**
  * BlockArchiveStrip - older work, still in rotation.
  *
- * A row that drifts left for as long as the page is open. No arrows, no
- * dots, nothing to operate: the wall above is where you choose something,
- * and this is the shelf you walk past on the way out.
+ * A row that drifts left for as long as the page is open, and that you can
+ * take hold of and push. No arrows and no dots: the row itself is the
+ * control, the way a shelf is. The wall above is where you choose something;
+ * this is what you walk past on the way out, and can stop to look through.
+ *
+ * It moves by scrolling, not by animating.
+ * --------------------------------------
+ * The row used to be a CSS transform animation, which is the better way to
+ * do it right up until you want to drag it - at which point the animation
+ * and your hand are both trying to set the same transform, and keeping them
+ * in step means reading matrices back out of the computed style and working
+ * out a new animation-delay on every release.
+ *
+ * So the frame is a scroll container instead, and the drift is a scroll
+ * position moved a little each frame. Then dragging is not a feature bolted
+ * on: it is the scroll container doing what it already does. Trackpad swipe,
+ * touch swipe and their momentum all arrive free and feel native, because
+ * they ARE native - the only thing written by hand is the mouse drag, which
+ * is the one gesture a scroll container does not come with.
  *
  * The scatter is not scattered.
  * ----------------------------
@@ -36,14 +52,21 @@ import archive from '../../data/archive';
 
 const GAP = 16;
 
-/* Pixels a second on a wide screen. Slow enough to read as drift rather
-   than as something playing at you.
+/* Pixels a second. Slow enough to read as drift rather than as something
+   playing at you.
 
-   The lap is timed off the widest cell, so on a narrow screen - where the
-   cells are smaller and the lap is shorter - the same seconds cover less
-   ground and the row drifts slower. That is the right way round: less
-   width to cross, less hurry to cross it. */
+   It is now genuinely pixels a second at every size. Under the animation
+   this was a duration, so the row crossed one lap in N seconds whatever a
+   lap measured, and the narrow breakpoints - shorter cells, shorter lap -
+   quietly drifted slower. Moving a scroll position by hand means the speed
+   is the speed everywhere. */
 const SPEED = 40;
+
+/* How long the row waits after you touch it before taking over again.
+   Shorter and it fights the tail of a trackpad fling - every frame it
+   writes a scroll position is a frame of your momentum thrown away. Longer
+   and it feels like it has stopped for good. */
+const IDLE = 900;
 
 /* The cell and the band. Everything in PLACEMENT is a share of these two,
    so this pair is the only place the whole row is resized.
@@ -111,19 +134,42 @@ const PLACEMENT = [
 
 const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
 
-const slide = keyframes`
-  from { transform: translate3d(0, 0, 0); }
-  /* Half, not all. The list is rendered twice and this moves exactly one
-     copy, so the moment it loops the second copy is sitting where the
-     first began and the seam cannot be seen. */
-  to   { transform: translate3d(-50%, 0, 0); }
-`;
-
 const Frame = styled.div`
   width: 100%;
-  /* The row is wider than the page by design; this is what stops it giving
-     every page on the site a horizontal scrollbar. */
-  overflow: hidden;
+
+  /* The row is wider than the page by design. auto across, hidden down: the
+     width is the row's own business and the page keeps its own scrollbar
+     out of it. */
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  /* No scrollbar. It would be the only one on the site, it would sit under
+     the captions, and on a row that moves by itself a bar sliding along
+     narrates the thing instead of letting it drift. The gesture is the
+     interface; the handle is not needed. Three spellings for three engines,
+     all of them still required. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Say it can be taken hold of. The row drifts whether or not anyone
+     touches it, so without this there is nothing to suggest that it can be
+     pushed - and a thing you can drag that does not look draggable may as
+     well not be draggable. */
+  cursor: grab;
+  &[data-dragging='true'] {
+    cursor: grabbing;
+    /* Dragging across pictures and words would otherwise select them, and
+       you would finish the gesture holding a block of highlighted text. */
+    user-select: none;
+  }
+
+  /* Stop a horizontal fling at the end of the row from being handed to the
+     page behind it - on a trackpad that is the browser's back gesture, and
+     leaving the site is a steep price for pushing a shelf too hard. */
+  overscroll-behavior-x: contain;
 `;
 
 const Track = styled.div`
@@ -142,18 +188,6 @@ const Track = styled.div`
 
   @media (min-width: ${(props) => props.theme.breakpoints[2]}) {
     height: ${TRACK.wide}px;
-  }
-
-  /* linear, not eased: an eased marquee speeds up and slows down every
-     lap, which turns a drift into a pulse. */
-  animation: ${(props) => css`${slide} ${props.$seconds}s linear infinite`};
-
-  /* A row that never stops is a real problem for some people - it pulls the
-     eye off whatever they are reading, and for a few it is enough to cause
-     nausea. If the system asks for less motion the row simply stands
-     still, and everything is still there to look at. */
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
   }
 `;
 
@@ -278,18 +312,170 @@ const Shot = styled.img`
   /* Held back a touch, like the cards on the wall above, so the row sits
      behind the current work rather than competing with it. */
   opacity: 0.9;
+  /* A picture is draggable to the browser by default - press and move and
+     you lift a ghost of it out of the page and into the next tab. On a row
+     whose whole gesture is press and move, that is the gesture broken. The
+     img also carries draggable="false", because WebKit wants the attribute
+     and everyone else wants the property. */
+  -webkit-user-drag: none;
+  user-select: none;
 `;
 
 export const BlockArchiveStrip = ({ images = archive }) => {
+  const frameRef = useRef(null);
+
+  /* Everything the loop needs, in one box that survives a frame without
+     causing a render. A drag updates sixty times a second; putting any of
+     this in state would re-render twenty cells on every one of them. */
+  const live = useRef({ lap: 0, at: 0, dragging: false, from: 0, held: 0, until: 0 });
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return undefined;
+
+    /* A lap is one copy of the list, measured rather than worked out. The
+       cell width changes at two breakpoints and the row's length changes
+       every time a picture is added to the folder, so the only number that
+       is reliably right is the one the browser is already holding.
+
+       Half the track plus half a gap, which is not fussiness. Twenty cells
+       carry nineteen gaps between them, not twenty - there is no gap after
+       the last one - so half the track is half a gap short of one copy, and
+       wrapping there drops the row 8px sideways every lap. The old
+       animation travelled -50% and had the same 8px in it, which is small
+       enough to have gone unnoticed and real enough to have been there. A
+       lap is the cells and their gaps: (20c + 19g + g) / 2 = 10c + 10g. */
+    const measure = () => {
+      live.current.lap = (frame.scrollWidth + GAP) / 2;
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+
+    /* Scroll position wrapped into the first copy. Either copy shows the
+       same pictures, so landing back at the same point in the other one is
+       invisible - that is the whole reason the list is rendered twice. */
+    const wrap = (x) => {
+      const { lap } = live.current;
+      if (!lap) return x;
+      return ((x % lap) + lap) % lap;
+    };
+
+    /* Read once, not per frame: this object updates itself. */
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let raf = 0;
+    let last = 0;
+
+    const tick = (now) => {
+      raf = window.requestAnimationFrame(tick);
+      const step = last ? Math.min(now - last, 100) : 0;
+      last = now;
+      const s = live.current;
+
+      /* Hands off while a hand is on it, for a moment after, and for anyone
+         who has asked the system for less motion. A row that never stops
+         pulls the eye off whatever is being read, and for some people is
+         enough to cause nausea - so it stands still, and every picture is
+         still there to be pushed through by hand.
+
+         Following the real scroll position while idle is what makes the
+         handover seamless in both directions: when the row takes over again
+         it carries on from wherever it was left, not from wherever it would
+         have got to. */
+      if (s.dragging || now < s.until || still.matches) {
+        s.at = frame.scrollLeft;
+        return;
+      }
+
+      s.at = wrap(s.at + (SPEED * step) / 1000);
+      frame.scrollLeft = s.at;
+    };
+    raf = window.requestAnimationFrame(tick);
+
+    /* The browser clamps scrollLeft at nought, so a fling to the right ends
+       at the start of the row and stops dead. One copy along is the same
+       picture in the same place, so stepping there turns the wall into more
+       row. Only while someone is actually pushing: during the drift the row
+       passes through nought every lap and must not be bounced out of it. */
+    const onScroll = () => {
+      const s = live.current;
+      if (s.dragging || !s.lap || performance.now() >= s.until) return;
+      if (frame.scrollLeft < 1) frame.scrollLeft = s.lap - 1;
+    };
+
+    /* Anything the browser is already scrolling for us - trackpad, mouse
+       wheel, touch - needs no help, only room. */
+    const onIntent = () => {
+      live.current.until = performance.now() + IDLE;
+    };
+
+    /* Mouse only. On touch the browser pans the container itself, with
+       momentum no hand-written drag will match, and it announces the
+       takeover by cancelling the pointer mid-gesture - so the two would
+       trade the row back and forth for the first few pixels of every swipe.
+       The mouse is the one pointer a scroll container ignores, and the only
+       one this needs to handle. */
+    const onDown = (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      const s = live.current;
+      s.dragging = true;
+      s.from = event.clientX;
+      s.held = frame.scrollLeft;
+      s.until = performance.now() + IDLE;
+      frame.dataset.dragging = 'true';
+      /* Keeps the gesture even when the cursor leaves the row, which on a
+         row this tall it will. Without it the drag dies the moment you
+         cross the edge, mid-throw. */
+      frame.setPointerCapture(event.pointerId);
+    };
+
+    const onMove = (event) => {
+      const s = live.current;
+      if (!s.dragging) return;
+      event.preventDefault();
+      /* Minus: the row follows the hand. Dragging left has to send the row
+         left, which means scrolling further in. */
+      s.at = wrap(s.held - (event.clientX - s.from));
+      frame.scrollLeft = s.at;
+    };
+
+    const onUp = (event) => {
+      const s = live.current;
+      if (!s.dragging) return;
+      s.dragging = false;
+      s.until = performance.now() + IDLE;
+      delete frame.dataset.dragging;
+      if (frame.hasPointerCapture(event.pointerId)) {
+        frame.releasePointerCapture(event.pointerId);
+      }
+    };
+
+    frame.addEventListener('scroll', onScroll, { passive: true });
+    frame.addEventListener('wheel', onIntent, { passive: true });
+    frame.addEventListener('touchstart', onIntent, { passive: true });
+    frame.addEventListener('pointerdown', onDown);
+    frame.addEventListener('pointermove', onMove);
+    frame.addEventListener('pointerup', onUp);
+    frame.addEventListener('pointercancel', onUp);
+
+    return () => {
+      window.cancelAnimationFrame(raf);
+      observer.disconnect();
+      frame.removeEventListener('scroll', onScroll);
+      frame.removeEventListener('wheel', onIntent);
+      frame.removeEventListener('touchstart', onIntent);
+      frame.removeEventListener('pointerdown', onDown);
+      frame.removeEventListener('pointermove', onMove);
+      frame.removeEventListener('pointerup', onUp);
+      frame.removeEventListener('pointercancel', onUp);
+    };
+  }, [images.length]);
+
   /* Nothing in the folder, nothing on the page. An empty band under a
      heading says the site is broken; saying nothing says there is nothing
      here yet, which is true. */
   if (!images.length) return null;
-
-  /* One lap is the cells, not the pictures - they are all the same size
-     now - so the speed stays a speed as the archive grows. */
-  const pass = images.length * (CELL.wide + GAP);
-  const seconds = Math.max(20, Math.round(pass / SPEED));
 
   const run = (keySuffix, hidden) =>
     images.map((image, index) => {
@@ -304,6 +490,7 @@ export const BlockArchiveStrip = ({ images = archive }) => {
                 width={image.width}
                 height={image.height}
                 loading="lazy"
+                draggable="false"
               />
             </Slot>
             {/* No words, no caption - an empty label under a picture reads
@@ -321,12 +508,14 @@ export const BlockArchiveStrip = ({ images = archive }) => {
       );
     });
 
-  /* Twice. The animation travels exactly one copy's width, so the row is
-     never seen to end. The second copy is hidden from screen readers: it
-     is the same pictures again. */
+  /* Twice. The row wraps after exactly one copy's width, so the picture it
+     wraps to is the one already in that place and the row is never seen to
+     end - in either direction, which is what lets it be dragged backwards.
+     The second copy is hidden from screen readers: it is the same pictures
+     again. */
   return (
-    <Frame>
-      <Track $seconds={seconds}>
+    <Frame ref={frameRef}>
+      <Track>
         {run('', undefined)}
         {run('-again', 'true')}
       </Track>
