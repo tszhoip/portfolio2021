@@ -40,11 +40,19 @@ export const COLUMNS = 12;
 
 /* Where each card sits, read off the layout rather than inferred.
  *
- * Nine placements, one per card, written three to a row so the file reads
+ * Eight placements, one per card, written a row at a time so the file reads
  * the way the page does. Explicit column starts, because the empty columns
  * are INSIDE the rows, not at the end of them. Auto-flow cannot do that: it
  * packs left and pushes every gap to the right-hand edge, which is a
  * different layout that happens to use the same widths.
+ *
+ * Eight because the wall shows eight: there are nine projects and Nike is
+ * `hidden` in data/projects.js. The count is the one thing here that is not
+ * free - a row has to be composed for the number of cards standing in it,
+ * so taking a card off the wall is not only a deletion, it is a decision
+ * about the row it leaves. Un-hide Nike and this table needs its ninth line
+ * back: row 3 returns to { 1, 3, landscape }, { 5, 4, portrait },
+ * { 9, 4, portrait }, which is what it held when it ran three across.
  *
  * Position decides shape and width, never the project. A wall where each
  * project carries its own size drifts every time one is added, and the
@@ -53,9 +61,9 @@ export const COLUMNS = 12;
  * pushed down into the entries it happens to hold today, so reordering
  * projects reorders pictures and leaves the wall standing.
  *
- * It still repeats. A tenth project wraps to the first placement, which is a
- * reasonable guess and a visible one - the moment the wall wants a fourth
- * row of its own, it gets three more lines here. */
+ * It still repeats. A ninth visible project wraps to the first placement,
+ * which is a reasonable guess and a visible one - the moment the wall wants
+ * a fourth row of its own, it gets three more lines here. */
 export const PLACEMENT = [
   /* row 1 - column 4 open */
   { start: 1,  span: 3, ratio: 'portrait'  },
@@ -65,12 +73,21 @@ export const PLACEMENT = [
   { start: 1,  span: 4, ratio: 'portrait'  },
   { start: 5,  span: 4, ratio: 'portrait'  },
   { start: 10, span: 3, ratio: 'landscape' },
-  /* row 3 - column 4 open. Takes row 1's widths, and differs from it only
-     in the first card, which lies down where row 1 stands up. The two tall
-     cards run to the right-hand edge, so the row closes up where the two
-     above it leave a gap. */
-  { start: 1,  span: 3, ratio: 'landscape' },
-  { start: 5,  span: 4, ratio: 'portrait'  },
+  /* row 3 - columns 5 to 8 open. Two cards, not three, and composed for two
+     rather than left as three with one missing.
+
+     Both stand up, and they hold the two outer edges with the gap between
+     them - so the row reads as a pair with air in the middle, which is a
+     shape, rather than as a row that ran out, which is a hole. The gap is
+     the widest on the wall at four columns, and it can be because it is the
+     last row: there is nothing below it for the eye to fall into.
+
+     It keeps row 1 and row 2's rule, that the empty columns are INSIDE the
+     row. Two cards left-packed would put all four empty columns against the
+     right-hand edge, which is the one arrangement this wall is built to
+     avoid, and the first thing you would see is where the third card used
+     to be. */
+  { start: 1,  span: 4, ratio: 'portrait'  },
   { start: 9,  span: 4, ratio: 'portrait'  },
 ];
 

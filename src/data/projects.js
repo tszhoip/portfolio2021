@@ -21,6 +21,9 @@ import { projectsMetadata } from './projectsMetadata';
  * - thumbnailHover: (optional) the frame the card actually shows. A .jpg
  *   renders as an image; a .mp4 renders as a silent looping video.
  * - thumbnailPoster: (optional) still frame held until a .mp4 loads
+ * - hidden: (optional) take the project off every list but leave its page
+ *   and its URL working. Unlisted, not withdrawn. Applied at the bottom of
+ *   this file; see the note there.
  * - hasContent: true if project has metadata/images, false if placeholder.
  *   Nothing renders from this any more - cards are no longer dimmed for
  *   it - so it is a note about the folder, not a switch.
@@ -96,6 +99,7 @@ export const projects = [
     thumbnail: '/images/nike-campaign/thumb.jpg',
     thumbnailHover: '/images/nike-campaign/thumb-hover.jpg',
     hasContent: true,
+    hidden: true,
     route: '/work/nike-campaign'
   },
   {
@@ -162,4 +166,25 @@ const withLock = projects.map((project) => ({
   locked: Boolean(projectsMetadata[project.id]?.locked),
 }));
 
-export default withLock;
+/* `hidden` takes a project off every list - the home wall, the work page and
+   the strip at the foot of a project page - and leaves everything else about
+   it alone. The page is still built, the route still resolves, the label
+   still answers: the work is unlisted rather than withdrawn, so a link you
+   have already given someone keeps working.
+ *
+ * Filtered here rather than at each of the three lists, because they would
+ * drift: one of them would be given a reason to read the raw array, and the
+ * work would be hidden in two places out of three. One list goes out, and
+ * that list is this one.
+ *
+ * It is not `locked`. Locked means the page asks for a password and the card
+ * stays on the wall saying so. Hidden means no card at all. A project can be
+ * either, both, or neither.
+ *
+ * Note that the wall reads POSITION, so hiding a project moves every card
+ * after it into the next placement up. That is by design - the wall is
+ * composed by slot, not by project - but it does mean this flag rearranges
+ * the page rather than leaving a hole in it. */
+export const visibleProjects = withLock.filter((project) => !project.hidden);
+
+export default visibleProjects;
