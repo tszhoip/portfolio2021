@@ -21,123 +21,228 @@ import archive from '../../data/archive';
  * stutter by anything else on the page. Nothing to drive it, nothing to
  * measure, no listeners to tear down.
  *
- * Two fixes found while it was a scroll container are kept, because both
- * were wrong here before that and would have gone back to being wrong: the
- * distance it travels, and the speed being a real speed at every size. See
- * SPEED and the keyframes below.
+ * Two rows, and a crosser.
+ * -----------------------
+ * The band is cut in half. Every column is two lockups stacked, each hanging
+ * from the TOP of its own half - so there are two lines across the row, one
+ * at the top of the band and one at the middle, and every picture starts on
+ * one of them.
  *
- * The scatter is not scattered.
- * ----------------------------
- * The row looks irregular and is not. Every image sits in an identical
- * cell - same width, same height, same gap, every time - and what varies
- * is only how much of that cell the image takes up and where in it the
- * image sits. A narrow picture in a fixed-width cell leaves air down both
- * sides, and that air is the whole effect.
+ * Then every third column drops its second half, and the first grows to the
+ * whole band and centres: one tall picture crossing both lines.
  *
- * Done the obvious way instead - every image set to one height, widths
- * falling where they may - you get a solid ribbon. Dense, tidy, and
- * nothing like this: with no empty space in the band there is nothing for
- * the pictures to be scattered IN.
+ *     ┌────────┬────────┬────────┐
+ *     │ ▄▄▄▄▄▄ │ ▗▄▄▖   │        │   top line
+ *     │ ▀▀▀▀▀▀ │ ▝▀▀▘   │  ▗▄▖   │
+ *     ├────────┼────────┤  ▐█▌   │   middle line
+ *     │ ▗▄▄▄▖  │ ▄▄▄    │  ▐█▌   │
+ *     │ ▝▀▀▀▘  │ ▀▀▀    │  ▝▀▘   │
+ *     └────────┴────────┴────────┘
+ *       pair     pair     crosser
  *
- * Two lanes do the vertical. A cell either holds its image at the top or
- * centres it, on a repeating top-top-centre beat. The two lanes overlap
- * through the middle of the band rather than reading as two rows, which
- * is what makes it weave instead of stack.
+ * The beat is pair, pair, crosser, and it never varies. Two rows on their
+ * own read as a table; the crosser is the only thing stopping that, which
+ * is why it is in the beat rather than sprinkled about.
+ *
+ * Five pictures to every three columns.
+ *
+ * One height, and the width is the picture's own.
+ * ----------------------------------------------
+ * Every small lockup is the same height and every crosser is the same
+ * height. Nothing about a picture changes how tall its slot is.
+ *
+ *     width = height x the picture's ratio
+ *
+ * so the box is the picture, and what varies across the row is width alone -
+ * a 4:5 stands narrow, a 5:4 stands wide, and both are exactly as tall as
+ * everything else on their line. The rhythm is made of shapes, not sizes.
+ *
+ * This replaced a set of seven varied heights copied from the reference,
+ * which were there to keep the row from reading as a table. They are not
+ * needed for that: three shapes at one height do it, and they do it without
+ * the row looking like it was sized by hand. Do not reintroduce varied
+ * heights - if this ever needs more variety, vary the shape mix.
+ *
+ * Shares, not pixels.
+ * ------------------
+ * Every measurement here is a fraction of the band, and the band is the one
+ * thing with a size. So the whole row scales together: one custom property
+ * changes and the lockups, the pictures, the gaps and the lap all follow.
+ *
+ * The numbers the fractions come from are the board's, at full height:
+ * a 396 lockup, a 680 crosser, 32 between the two rows and 122 between
+ * columns. Those are true on a tall window and proportionally smaller
+ * everywhere else, which is what keeps the shapes exact at every size.
  *
  * The list comes from data/archive.js, written by scripts/render-archive.js
- * from whatever is in public/images/archive. Drop 11.jpg in the folder and
- * it joins the row; nothing here needs editing. Where it lands is decided
- * by its position, not by the file - so the beat holds no matter how many
- * images there are, and nobody has to choose a size when adding one.
+ * from whatever is in public/images/archive. Drop 12.jpg in the folder and
+ * it joins the row; nothing here needs editing.
  *
- * The order is shuffled on every load, which is the whole reason the sizes
- * are read off position rather than off the picture. The shapes stay put -
- * the same six slots in the same beat, every time - and only which picture
- * stands in which slot changes. So the row is composed and never the same
- * twice, and an archive of thirty pieces does not spend its life showing
- * the first six to anyone who does not wait.
+ * The order is shuffled on every load, which is the whole reason the beat is
+ * read off position rather than off the picture. The beat stays put and only
+ * which picture stands where changes, so the row is composed and never the
+ * same twice - and because every slot is now the same height, any picture
+ * can stand in any slot without the composition caring.
  */
 
-const GAP = 16;
+/* The board, at full height, in the units it was drawn in.
+ *
+ * `lockup` and `crosser` are the whole object - the two label lines AND the
+ * picture under them - not the picture alone. That is the one thing about
+ * these numbers that is easy to get wrong: a 396 lockup carries a 372
+ * picture, because the label and its gap take 24 off the top.
+ *
+ * `row` is the air between the two lines across the band, and `column` the
+ * air between columns. The column gap is large on purpose: a column is now
+ * exactly as wide as its widest picture, so this gap IS the space between
+ * pictures. It used to be 24 between cells that were much wider than what
+ * stood in them, and the air came from the slack inside a cell rather than
+ * from the gap. There is no slack now.
+ *
+ * Both gaps carry the same 8%, and the lockups came down from the board's
+ * 396 and 680, because the row read slightly tight as first drawn. Smaller
+ * pictures and wider gaps pull in the same direction, which is why both
+ * moved at once rather than one of them moving twice as far.
+ *
+ * The 32 and 122 are kept visible with the factor applied to them rather
+ * than multiplied out, so the step away from the board stays legible and
+ * one number undoes it. */
+const LOOSER = 1.08;
+const BOARD = {
+  lockup: 360,
+  crosser: 600,
+  row: 32 * LOOSER,
+  column: 122 * LOOSER,
+};
+
+/* Two label lines set solid, and the step down to the picture. 10 and 10 is
+   the 20 the wall's cards measure; the 4 is gap.tight, the same token the
+   wall uses between a card's words and its frame. Taken off the lockup to
+   leave the picture. */
+const CAPTION = 24;
+
+/* The band: two lockups and the air between them. */
+const BAND_FULL = BOARD.lockup * 2 + BOARD.row;
+
+/* Everything above, as a fraction of the band. These are the only numbers
+   the stylesheet below actually uses. */
+const PICTURE = {
+  pair: (BOARD.lockup - CAPTION) / BAND_FULL,
+  crosser: (BOARD.crosser - CAPTION) / BAND_FULL,
+};
+const GAP_SHARE = BOARD.column / BAND_FULL;
+const LOCKUP_SHARE = BOARD.lockup / BAND_FULL;
+const ROW_SHARE = BOARD.row / BAND_FULL;
 
 /* Pixels a second, and genuinely pixels a second at every size.
+ *
+ * A single duration is not the same thing: the row would cross one lap in N
+ * seconds whatever a lap measured, so a short window - smaller band, smaller
+ * pictures, shorter lap - would quietly drift slower than a tall one. The
+ * duration is worked out per height from the lap it actually has to cross.
+ *
+ * 55 was the reference's own speed, measured off it. 72 is that plus a
+ * third, arrived at in three goes, and the step past the thing we were
+ * copying is deliberate: this row is denser than its.
+ *
+ * This is the top of the useful range rather than a point inside it. The
+ * captions are 10px and they are moving, and somewhere not far above here
+ * the row stops reading as something passing and starts reading as something
+ * playing. If a later change makes it feel hurried, this is the number that
+ * did it - and the thing to try first is more pictures, not less speed,
+ * because a longer lap is what buys a fast row its calm. */
+const SPEED = 72;
 
-   The first version of this was a single duration, which is not the same
-   thing: the row crossed one lap in N seconds whatever a lap measured, so
-   the narrow breakpoints - smaller cells, shorter lap - quietly drifted
-   slower than the wide one. The duration is now worked out per breakpoint
-   from the lap it actually has to cross, which is three numbers instead of
-   one and the only way a speed stays a speed.
+/* The band is the screen, between a floor and a ceiling.
+ *
+ * It used to be two fixed numbers - 482 on a phone, 764 from a small tablet
+ * up - and the trouble with a fixed band is the screen it does not fit. A
+ * band plus its label and padding that comes to more than the window means
+ * the row arrives already cut off at the bottom, which is the one thing a
+ * row of pictures must not do.
+ *
+ * So the section takes the viewport and is held between a floor and the
+ * board's own height. Below the floor it stops shrinking and the page
+ * scrolls; above the ceiling it stops growing, because a band that kept
+ * going would be enormous on a 27" display and the archive would be shouting
+ * over the work above it. Between them the section is exactly one screen.
+ *
+ * The 90 is everything in the section that is not the band: 32 of padding,
+ * the 10px label, 16 under it, 32 of padding. Take it off and the band plus
+ * its furniture is the screen, not the band alone.
+ *
+ * svh, not vh. On a phone `vh` is the LARGE viewport - the one you get only
+ * once the address bar has gone - so `100vh` is taller than what you can
+ * actually see and the bottom of the band sits under the browser's own
+ * chrome. `svh` is the small viewport, always visible. `dvh` would track the
+ * bar as it hides and shows, which is honest and also means the whole row
+ * resizes mid-scroll. The vh line is the fallback for anything too old to
+ * know svh, and it is wrong in the same direction it always was. */
+const BAND_MIN = 482;
+const BAND_MAX = BAND_FULL;
+const BAND_CHROME = 90;
 
-   Was 40, which read as careful; at 52 it reads as moving. Slow enough
-   still to be drift rather than something playing at you. */
-const SPEED = 52;
+/* And a ceiling from the width, which is now the interesting one.
+ *
+ * With heights fixed, the widest thing in the row is a crosser carrying the
+ * widest picture in the folder: 0.792 of the band tall, and that times its
+ * ratio across. For a 5:4 that is very nearly a full band-height of width -
+ * so on any screen narrower than it is tall, the WIDTH is what limits the
+ * band, not the height.
+ *
+ * The old build never met this because it clamped an over-wide picture to
+ * the cell and gave back the height. That is exactly what fixed heights
+ * forbid, so the clamp is gone and the band shrinks instead. Nothing is
+ * cropped at any size; a narrow screen simply gets a smaller row.
+ *
+ * Read off the folder rather than assumed, because it depends entirely on
+ * what has been exported: a folder with no landscapes barely feels this, and
+ * one with a 16:9 in it feels it hard. 92 rather than 100 so the widest
+ * picture still has a little air at the edges of the screen. */
+const WIDEST_ON_SCREEN = 92;
 
-/* The cell and the band. Everything in PLACEMENT is a share of these two,
-   so this pair is the only place the whole row is resized.
+/* How many vw the band may be before the widest picture stops fitting. */
+const capVw = (maxRatio) => WIDEST_ON_SCREEN / (PICTURE.crosser * maxRatio);
 
-   They are not free numbers: the widest slot has to fit the cell, and the
-   band has to stand taller than the tallest slot by enough for the centre
-   lane to have somewhere to drop to. Shrink the band towards the tallest
-   slot and the two lanes creep into line, which is the weave gone. */
-const CELL = { wide: 768, mid: 480, small: 300 };
-const TRACK = { wide: 900, mid: 580, small: 380 };
+/* The width cap sits OUTSIDE the clamp, not inside it, and that is the whole
+   point of the shape of this expression.
+ *
+ * Written as clamp(min, min(height, cap), max) the floor wins whenever the
+ * cap falls below it - so a 375px phone, whose cap is around 346, would be
+ * handed the 482 floor anyway and the widest picture would stand at 102% of
+ * the screen, cropped at both edges. The floor is there to stop a SHORT
+ * window collapsing the row; it has no business overruling a NARROW one.
+ *
+ * So: clamp the height term, then take the smaller of that and the cap. The
+ * cap always wins, and a narrow screen gets a genuinely smaller row rather
+ * than a cropped one. */
+const bandHeight = (maxRatio) => {
+  const cap = capVw(maxRatio).toFixed(3);
+  return `
+    --band: min(clamp(${BAND_MIN}px, calc(100vh - ${BAND_CHROME}px), ${BAND_MAX}px), ${cap}vw);
+    --band: min(clamp(${BAND_MIN}px, calc(100svh - ${BAND_CHROME}px), ${BAND_MAX}px), ${cap}vw);
+  `;
+};
 
-/* The narrow sizes stopped scaling with the wide one here. Carried up in
-   proportion the cell would be 380px on a 375px phone - wider than the
-   screen it sits on - so below the top breakpoint the cell is set to what
-   a phone can hold and the band follows it at the same 0.64 ratio. The
-   shares in PLACEMENT do the rest, which is the point of keeping them
-   shares: the row is laid out the same way at every size, just smaller. */
+/* The beat, and nothing else. It used to carry a height for every position
+   across two full beats, because the heights varied and the variation had to
+   be written down somewhere. They do not vary now, so this is three words. */
+const PLACEMENT = ['pair', 'pair', 'crosser'];
 
-/* Where each image sits and how much room it gets, read off its position.
- *
- * Six entries, then it repeats, on a top-top-centre beat. Both measures are
- * a share - of the cell across, of the band down - so one pair of numbers
- * governs every screen and the proportions survive the breakpoints.
- *
- * Width matters as much as height, and it is the one easy thing to get
- * wrong. Leave every slot at the full width of its cell and the pictures
- * line up down both edges with no air beside them, which is the uniform
- * ribbon this layout exists to avoid. The slots have to be NARROWER than
- * the cell, by varying amounts, and centred in it - the leftover is the
- * scatter. Three widths against the cell: full, about three quarters,
- * about half.
- *
- * A short set on purpose. Genuinely arbitrary sizes in a moving row read
- * as sloppy; a few reused ones read as chosen.
- *
- * Set from the sizes the slots should come out at on a wide screen -
- * 480-720 across and 480-720 down - divided by the cell and the band to get
- * back to shares. Read them as the pixels they were chosen as.
- *
- *     width   62.5%  78.1%  93.8%         ->  480  600  720
- *     height  53.3%  61.0%  69.6%  80.0%  ->  480  549  626  720
- *
- * Across and down now run the same 480-720, which is what lets a slot be
- * landscape, square or portrait instead of leaning one way: 720x549,
- * 480x480, 600x720, 480x480, 720x549, 600x626. The shape of a slot is a
- * choice again rather than a consequence of the band being taller than the
- * cell is wide.
- *
- * The band is 900 to the cell's 768, so it is no longer taller than the
- * window - the whole row can be seen at once again, which the last size
- * could not manage. Six cells of real pictures, about two of them across a
- * 1500px window.
- *
- * Changing these numbers alone will not resize the row: they are shares,
- * so they only say how much of the cell and the band a slot takes. The
- * pixels live in CELL and TRACK above. */
-const PLACEMENT = [
-  { lane: 'top',    width: '93.8%', height: '61.0%' },
-  { lane: 'top',    width: '62.5%', height: '53.3%' },
-  { lane: 'centre', width: '78.1%', height: '80.0%' },
-  { lane: 'top',    width: '62.5%', height: '53.3%' },
-  { lane: 'top',    width: '93.8%', height: '61.0%' },
-  { lane: 'centre', width: '78.1%', height: '69.6%' },
-];
+/* A pair with only one picture left to give it becomes a crosser rather than
+   a half-empty column. An archive of 5, 10, 15 or 20 fills whole beats and
+   never hits this - everything else ends on one odd crosser, which is a
+   column the row already has and not a hole. */
 
-const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
+/* How wide a picture stands, as a fraction of the band: its own ratio times
+   however tall its slot is. There is no clamp and no cell to clamp to - the
+   width is whatever the shape asks for. */
+const widthOf = (image, kind) => {
+  const ratio = image.width && image.height ? image.width / image.height : 1;
+  return PICTURE[kind] * ratio;
+};
+
+const band = (n) => `calc(var(--band) * ${n.toFixed(5)})`;
 
 /* One lap, and the distance is the fiddly part.
  *
@@ -145,22 +250,77 @@ const placementFor = (index) => PLACEMENT[index % PLACEMENT.length];
  * the second copy where the first began and the seam cannot be seen. The
  * obvious way to write that is -50%, and -50% is wrong.
  *
- * Twenty cells carry nineteen gaps, not twenty: there is no gap after the
- * last one. So half the track is half a gap short of one copy, and the row
- * steps 8px sideways at every wrap. Small enough that it went unnoticed
- * here for eight commits, and real enough to have been there the whole
- * time. Half the track plus half a gap is one copy exactly:
+ * 2n columns carry 2n-1 gaps, not 2n: there is no gap after the last one. So
+ * half the track is half a gap short of one copy, and the row steps sideways
+ * at every wrap. Half the track plus half a gap is one copy exactly:
  *
- *     track = 2n*cell + (2n-1)*gap
- *     lap   = n*cell + n*gap = track/2 + gap/2
+ *     track = 2*sum + (2n-1)*gap
+ *     lap   = sum + n*gap = track/2 + gap/2
  *
- * As a calc it needs no measuring and holds at every breakpoint and every
- * number of pictures, which is what keeps this a stylesheet rather than a
- * resize observer. */
+ * That holds however unequal the columns are, which matters now that no two
+ * of them are the same width. */
 const slide = keyframes`
   from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(calc(-50% - ${GAP / 2}px), 0, 0); }
+  to   { transform: translate3d(calc(-50% - var(--gap) / 2), 0, 0); }
 `;
+
+/* The duration, as a ladder of heights rather than one number.
+ *
+ * SPEED is pixels a second and this file means it literally. A band that
+ * follows the window would otherwise break that: a short window gives a
+ * smaller row and a shorter lap, and crossing it in the same time would be a
+ * crawl at the floor and a drift at the ceiling.
+ *
+ * So the duration follows the window too. The obvious way is to measure the
+ * band and divide, and that means a ResizeObserver - which this file argues
+ * against above, and rightly. CSS cannot divide a length by a length to get
+ * seconds, so the division happens here, once, at render rather than on
+ * resize: walking the range of band heights and emitting a step wherever the
+ * whole number of seconds changes. The row is within half a second of a true
+ * 72px/s at every height, and after first paint there is no JavaScript in
+ * this at all.
+ *
+ * It takes the lap in band-units because that is what the dealt row actually
+ * measures - the columns are all different widths and which picture landed
+ * where decides the total. */
+const durationAt = (bandPx, lapUnits) =>
+  Math.max(20, Math.round((lapUnits * bandPx) / SPEED));
+
+/* What a window must be for the band to actually reach a given height.
+ *
+ * Keying the ladder on height alone is not enough any more, because the
+ * width can hold the band below what the height would give it - on a phone,
+ * always. A height step the width has already overruled would set a duration
+ * for a band that is not there, which is how a 375x812 phone ended up
+ * drifting at 48px/s instead of 72.
+ *
+ * Tall enough AND wide enough, which is the same pair of conditions the band
+ * itself is under. Below the floor the height term cannot bind at all - the
+ * clamp holds it at BAND_MIN whatever the window does - so those steps carry
+ * the width condition only. */
+const reachedAt = (bandPx, cap) => {
+  const wide = `(min-width: ${Math.ceil((bandPx * 100) / cap)}px)`;
+  if (bandPx <= BAND_MIN) return wide;
+  return `(min-height: ${Math.ceil(bandPx + BAND_CHROME)}px) and ${wide}`;
+};
+
+/* Walked over the band itself rather than over window heights, because the
+   band is now what both axes are pushing on. */
+const LADDER_FROM = 200;
+
+const durationLadder = (lapUnits, maxRatio) => {
+  const cap = capVw(maxRatio);
+  let last = durationAt(LADDER_FROM, lapUnits);
+  const steps = [`animation-duration: ${last}s;`];
+  for (let b = LADDER_FROM; b <= BAND_MAX; b += 1) {
+    const next = durationAt(b, lapUnits);
+    if (next !== last) {
+      steps.push(`@media ${reachedAt(b, cap)} { animation-duration: ${next}s; }`);
+      last = next;
+    }
+  }
+  return steps.join('\n  ');
+};
 
 const Frame = styled.div`
   width: 100%;
@@ -170,119 +330,120 @@ const Frame = styled.div`
 `;
 
 const Track = styled.div`
+  ${(props) => bandHeight(props.$maxRatio)}
+  --gap: ${band(GAP_SHARE)};
+
   display: flex;
-  /* Cells hang from the top of the band. The lane, not the flex box, is
-     what lifts an image down into the middle - otherwise every cell would
-     centre and there would be no beat. */
+  /* Columns hang from the top of the band. The halves inside them do the
+     vertical work - the flex box must not, or every column would centre and
+     the two lines across the row would be gone. */
   align-items: flex-start;
-  gap: ${GAP}px;
+  gap: var(--gap);
   width: max-content;
-  height: ${TRACK.small}px;
+  height: var(--band);
 
   /* linear, not eased: an eased marquee speeds up and slows down every lap,
      which turns a drift into a pulse. */
   animation-name: ${slide};
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-
-  /* The duration is the only part that changes with the screen, because the
-     lap does. Three durations for three cell widths is what makes SPEED a
-     speed rather than a wish - see the note on it. */
-  animation-duration: ${(props) => props.$small}s;
-
-  @media (min-width: ${(props) => props.theme.breakpoints[0]}) {
-    height: ${TRACK.mid}px;
-    animation-duration: ${(props) => props.$mid}s;
-  }
-
-  @media (min-width: ${(props) => props.theme.breakpoints[2]}) {
-    height: ${TRACK.wide}px;
-    animation-duration: ${(props) => props.$wide}s;
-  }
+  ${(props) => durationLadder(props.$lap, props.$maxRatio)}
 
   /* A row that never stops is a real problem for some people - it pulls the
      eye off whatever they are reading, and for a few it is enough to cause
      nausea. If the system asks for less motion the row stands still, and
-     everything is still there to look at.
-
-     Standing still now means standing still: with the drag gone there is no
-     way to reach the pictures past the right-hand edge. The first six are
-     a fair showing, and the shuffle means they are different six every
-     time - which is a better answer for these readers than it was, and
-     still not as good as being able to move it. */
+     everything is still there to look at. */
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }
 `;
 
+/* A column, exactly as wide as the widest thing standing in it.
+ *
+ * max-content, not a fixed width. There is no cell any more: the column is
+ * cut to its contents, and the air between pictures comes from the gap
+ * either side of it rather than from slack left inside it. */
 const Cell = styled.div`
   flex: 0 0 auto;
-  width: ${CELL.small}px;
-  height: 100%;
-  display: flex;
-  /* Only the horizontal job: hold the group in the middle of the cell so the
-     leftover width falls evenly either side of the picture. The vertical job
-     belongs to the group, which is where the lane lives.
-
-     justify-content, not align-items. This is a row, so align-items would
-     centre the group top to bottom - which looks like nothing at all, since
-     the group already stands the full height - and leave it pinned to the
-     left, with every picture's left edge on the same line and all the air
-     piled up on the right. That is the grid look this layout is for
-     avoiding, and it is invisible until you measure it. */
-  justify-content: center;
-
-  @media (min-width: ${(props) => props.theme.breakpoints[0]}) {
-    width: ${CELL.mid}px;
-  }
-
-  @media (min-width: ${(props) => props.theme.breakpoints[2]}) {
-    width: ${CELL.wide}px;
-  }
-`;
-
-/* Picture and words travel together: this is what the lane positions, and it
-   is the slot's width rather than the cell's so the caption lines up with the
-   left edge of the picture above it, the way the labels do on the wall.
-   Centring the caption under the picture instead would be the only centred
-   type on the site.
-
-   It stands the full height of the band for two reasons. It is what the
-   slot's percentage height is a percentage OF - against an auto-height
-   parent a percentage has nothing to measure against and the slot collapses
-   onto the picture, which is exactly what happened the first time this
-   wrapper went in. And it is what gives the lane room to work: top hangs the
-   pair from the top of the band, centre floats it, caption included, the way
-   the reference does it. */
-const Group = styled.div`
-  width: ${(props) => props.$width};
+  width: max-content;
   height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: ${(props) => (props.$lane === 'centre' ? 'center' : 'flex-start')};
+  /* The air between the two lines across the row.
+     It is a gap between two fixed-height lockups, not slack inside a half.
+     Splitting the band into two equal halves and hanging a lockup from the
+     top of each looks equivalent and is not: it puts HALF this much between
+     the rows and leaves the other half as dead space under the bottom
+     picture, so the row stops short of the band it was given. Lockup, gap,
+     lockup adds up to the band exactly, which is how the board has it. */
+  gap: ${band(ROW_SHARE)};
 `;
 
-/* The slot is a fixed box: the group's full width and a set share of the
-   band. The picture is contained inside it, so the slot is the same size
-   whatever lands in it and the row cannot jump as images arrive. */
+/* One of the two rows, or the whole band when a crosser has it.
+ *
+ * Its only jobs are the height of the row and holding the lockup in the
+ * middle of the column across - so the narrower of a column's two pictures
+ * sits centred under the wider one, which is how the board has it.
+ *
+ * A pair's row is exactly one lockup tall. The two of them plus the gap
+ * between them are the whole band, with nothing over. */
+const Half = styled.div`
+  flex: 0 0 auto;
+  width: 100%;
+  height: ${(props) => (props.$crosser ? '100%' : band(LOCKUP_SHARE))};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`;
+
+/* Picture and words travel together, at the width of the picture rather than
+   of the column, so a label is ranged off its own picture's left edge and
+   not off something else's.
+
+   justify-content is the line the lockup starts on: flex-start hangs it from
+   the top of its row, which is what gives the band its two lines. A crosser
+   centres instead, so it reads as floating between the lines rather than
+   starting on either. */
+const Group = styled.div`
+  width: ${(props) => band(props.$width)};
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: ${(props) => (props.$crosser ? 'center' : 'flex-start')};
+  /* Words to picture, the same step and the same token as a card on the wall
+     (component/Block.js, ThumbLink). The lockup is one object here as it is
+     there, and it is one object because this gap is smaller than anything
+     around it. */
+  gap: ${(props) => props.theme.layout.gap.tight};
+`;
+
+/* The box, and it is the picture's own shape - one height for its kind, and
+   a width that is that height times its ratio. Nothing is letterboxed inside
+   it, so this is a frame around the picture rather than a slot it sits in. */
 const Slot = styled.div`
   width: 100%;
-  height: ${(props) => props.$height};
+  height: ${(props) => band(PICTURE[props.$kind])};
   /* A flex child will shrink below its stated height to make room for the
-     caption; this is the slot holding the size it was given. */
+     caption; this is the box holding the size it was given. */
   flex: 0 0 auto;
 `;
 
-/* The site's small type, the same setting as the card labels on the wall and
-   every line in the footer: Geist Regular at 10, set solid, tracked half a
-   pixel. One size of small, everywhere. */
+/* The wall's label, reused whole: Geist Regular at 10, set solid, tracked
+   half a pixel, two lines above the picture and ranged left off its edge.
+   The same lockup a card on the wall carries, down to the 4 between the
+   words and the frame - so a piece in this row and a project on the wall are
+   the same kind of object, one of them simply older and moving.
+
+   Set solid between the two lines, no step - 10 and 10 and nothing between,
+   which is the 20 the wall's cards measure, and the 20 of the 24 this file
+   takes off every lockup to leave the picture. */
 const Caption = styled.div`
-  margin-top: ${GAP}px;
   font-family: ${(props) => props.theme.layout.uiStack};
   font-weight: ${(props) => props.theme.layout.uiRegular};
   font-size: 10px;
   line-height: 1;
   letter-spacing: 0.5px;
+  text-align: left;
   color: #000000;
 `;
 
@@ -295,52 +456,25 @@ const Title = styled.div`
    The same reason the wall's cards do it. */
 const Subtitle = styled.div`
   min-height: 10px;
-  margin-top: 4px;
 `;
 
 const Shot = styled.img`
   display: block;
   width: 100%;
   height: 100%;
-  /* contain, not cover. Cover would crop every picture to the slot and
-     hand back the uniform ribbon this layout exists to avoid; contain lets
-     a tall picture stay narrow and leave air beside it. */
+  /* The box is already the picture's shape, so contain has nothing to do
+     here and is kept as the safety net: if a file is ever replaced without
+     render-archive.js being run, its stored size is wrong and this is what
+     stops the picture stretching. */
   object-fit: contain;
-  /* Bottom, not centre, and this is the line that puts the caption where it
-     belongs. The slot is a fixed box and the picture is contained inside it,
-     so a landscape picture in a square slot leaves a band of empty slot
-     under it - about 96px on a 480 slot - and a caption measured from the
-     slot's edge ends up adrift that far below the picture, with the margin
-     on top of that. Sitting the picture on the floor of its slot closes
-     that gap to the margin alone, whatever shape turns up.
-
-     It also buys the row a baseline. The slot's foot is fixed per
-     placement, so every picture in a lane now rests on the same line and
-     only their tops vary - which is why the reference does it this way. The
-     leftover room moves above the picture, where it reads as air rather
-     than as a mistake.
-
-     Left, for the same reason, and this is where we part from the
-     reference. It centres horizontally - 50% 100% - and can afford to,
-     because every one of its boxes is cut to its own picture's ratio, so
-     there is no spare width inside a box to centre within. These slots are
-     a few fixed shapes shared by whatever lands in them, so a portrait
-     picture in a square slot does have spare width - about 48px a side -
-     and centring it leaves the caption, which starts at the slot's edge,
-     hanging out to the left of the picture it belongs to. Pinning the
-     picture to the slot's left edge puts the two on one line. The spare
-     width goes to the right, and the scatter is unharmed: it never came
-     from inside the slot, it comes from the slot sitting centred in a
-     wider cell. */
-  object-position: 0% 100%;
+  object-position: 50% 100%;
   /* Held back a touch, like the cards on the wall above, so the row sits
      behind the current work rather than competing with it. */
   opacity: 0.9;
   /* A picture is draggable to the browser by default - press and move and
-     you lift a ghost of it out of the page and into the next tab. On a row
-     whose whole gesture is press and move, that is the gesture broken. The
-     img also carries draggable="false", because WebKit wants the attribute
-     and everyone else wants the property. */
+     you lift a ghost of it out of the page and into the next tab. The img
+     also carries draggable="false", because WebKit wants the attribute and
+     everyone else wants the property. */
   -webkit-user-drag: none;
   user-select: none;
 `;
@@ -355,11 +489,7 @@ export const BlockArchiveStrip = ({ images = archive }) => {
    *
    * useMemo, so the order is drawn once a mount rather than once a render.
    * Without it every re-render on the page - a hover on the wall above, a
-   * resize - would deal a new hand and the row would jump.
-   *
-   * Both copies walk this one array, so the second is still the first again
-   * and the seam holds. Shuffling them separately would be a visible break
-   * at the wrap, which is the one place the row cannot afford one. */
+   * resize - would deal a new hand and the row would jump. */
   const order = useMemo(() => {
     const deck = [...images];
     for (let i = deck.length - 1; i > 0; i -= 1) {
@@ -369,13 +499,59 @@ export const BlockArchiveStrip = ({ images = archive }) => {
     return deck;
   }, [images]);
 
-  /* One lap, per breakpoint, in seconds. A lap is the cells and their gaps -
-     the pictures are all different sizes and none of them is the measure.
+  /* Deal the shuffled pictures into columns on the beat.
+   *
+   * A pair takes two, a crosser takes one, so three columns carry five
+   * pictures. The beat is read off the column's position, which is what
+   * keeps the rhythm fixed while the pictures move. Both copies walk this
+   * same list, so whatever it ends on, the seam still matches. */
+  const cells = useMemo(() => {
+    const out = [];
+    let i = 0;
+    while (i < order.length) {
+      const kind = PLACEMENT[out.length % PLACEMENT.length];
+      if (kind === 'pair' && i + 1 < order.length) {
+        out.push({
+          crosser: false,
+          slots: [
+            { image: order[i], kind: 'pair', width: widthOf(order[i], 'pair') },
+            { image: order[i + 1], kind: 'pair', width: widthOf(order[i + 1], 'pair') },
+          ],
+        });
+        i += 2;
+      } else {
+        out.push({
+          crosser: true,
+          slots: [{ image: order[i], kind: 'crosser', width: widthOf(order[i], 'crosser') }],
+        });
+        i += 1;
+      }
+    }
+    return out;
+  }, [order]);
 
-     The floor is there for a short archive: three pictures on a phone is a
-     1000px lap, which at this speed would be over in 19 seconds and read as
-     a slideshow rather than a shelf. */
-  const lap = (cell) => Math.max(20, Math.round((order.length * (cell + GAP)) / SPEED));
+  /* One lap, in band-units: every column at its own width, plus one gap each.
+     A column is as wide as the widest picture in it, which for a pair is
+     whichever of its two is wider. */
+  const lap = useMemo(
+    () =>
+      cells.reduce(
+        (total, cell) => total + Math.max(...cell.slots.map((s) => s.width)) + GAP_SHARE,
+        0
+      ),
+    [cells]
+  );
+
+  /* The widest shape in the folder, which is what decides how far the band
+     can grow before the row stops fitting across a narrow screen. */
+  const maxRatio = useMemo(
+    () =>
+      images.reduce(
+        (worst, i) => Math.max(worst, i.width && i.height ? i.width / i.height : 1),
+        1
+      ),
+    [images]
+  );
 
   /* Nothing in the folder, nothing on the page. An empty band under a
      heading says the site is broken; saying nothing says there is nothing
@@ -383,46 +559,42 @@ export const BlockArchiveStrip = ({ images = archive }) => {
   if (!images.length) return null;
 
   const run = (keySuffix, hidden) =>
-    order.map((image, index) => {
-      const at = placementFor(index);
-      return (
-        <Cell key={`${image.src}${keySuffix}`} aria-hidden={hidden}>
-          <Group $width={at.width} $lane={at.lane}>
-            <Slot $height={at.height}>
-              <Shot
-                src={image.src}
-                alt=""
-                width={image.width}
-                height={image.height}
-                loading="lazy"
-                draggable="false"
-              />
-            </Slot>
-            {/* No words, no caption - an empty label under a picture reads
-                as something that failed to load. The words come from
-                archive.csv; a picture with no row in the sheet simply goes
-                without. */}
-            {(image.title || image.subtitle) && (
+    cells.map((cell, index) => (
+      <Cell key={`cell-${index}${keySuffix}`} aria-hidden={hidden}>
+        {cell.slots.map((slot) => (
+          <Half key={slot.image.src} $crosser={cell.crosser}>
+            <Group $width={slot.width} $crosser={cell.crosser}>
+              {/* Always rendered, with or without words in it. The lockup is
+                  a fixed height and the label is 24 of it, so a piece with
+                  no row in archive.csv has to hold that space or its picture
+                  would start 24 higher than everything on its line and the
+                  row would lose the line it hangs from. */}
               <Caption>
-                <Title>{image.title}</Title>
-                <Subtitle>{image.subtitle}</Subtitle>
+                <Title>{slot.image.title}</Title>
+                <Subtitle>{slot.image.subtitle}</Subtitle>
               </Caption>
-            )}
-          </Group>
-        </Cell>
-      );
-    });
+              <Slot $kind={slot.kind}>
+                <Shot
+                  src={slot.image.src}
+                  alt=""
+                  width={slot.image.width}
+                  height={slot.image.height}
+                  loading="lazy"
+                  draggable="false"
+                />
+              </Slot>
+            </Group>
+          </Half>
+        ))}
+      </Cell>
+    ));
 
   /* Twice. The animation travels exactly one copy's width, so the row is
      never seen to end. The second copy is hidden from screen readers: it is
      the same pictures again. */
   return (
     <Frame>
-      <Track
-        $small={lap(CELL.small)}
-        $mid={lap(CELL.mid)}
-        $wide={lap(CELL.wide)}
-      >
+      <Track $lap={lap} $maxRatio={maxRatio}>
         {run('', undefined)}
         {run('-again', 'true')}
       </Track>

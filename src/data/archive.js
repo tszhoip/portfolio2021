@@ -5,20 +5,19 @@
  * or remove images there, or retitle one in the sheet, and run the dev
  * server or a build; this file is rewritten.
  *
- * 11 images.
+ * 10 images.
  */
 const archive = [
-  { src: '/images/archive/1.jpg', width: 1900, height: 1088, title: 'Archive One', subtitle: 'Art Direction' },
-  { src: '/images/archive/2.jpg', width: 1568, height: 1568, title: 'Archive Two', subtitle: 'Brand Identity' },
-  { src: '/images/archive/3.jpg', width: 1744, height: 1084, title: 'Archive Three', subtitle: 'Packaging' },
-  { src: '/images/archive/4.jpg', width: 1900, height: 1088, title: 'Archive Four', subtitle: 'Art Direction' },
-  { src: '/images/archive/5.jpg', width: 1568, height: 1568, title: 'Archive Five', subtitle: 'Editorial Design' },
-  { src: '/images/archive/6.jpg', width: 1280, height: 1744, title: 'Archive Six', subtitle: 'Photography' },
-  { src: '/images/archive/7.jpg', width: 1900, height: 1088, title: 'Archive Seven', subtitle: 'Motion' },
-  { src: '/images/archive/8.jpg', width: 1280, height: 1744, title: 'Archive Eight', subtitle: 'Visual Identity' },
-  { src: '/images/archive/9.jpg', width: 1744, height: 1084, title: 'Archive Nine', subtitle: 'Art Direction' },
-  { src: '/images/archive/10.jpg', width: 1568, height: 1568, title: 'Archive Ten', subtitle: 'Exhibition Design' },
-  { src: '/images/archive/11.jpg', width: 1744, height: 1086, title: '', subtitle: '' },
+  { src: '/images/archive/1.jpg', width: 1000, height: 800, title: 'Archive One', subtitle: 'Art Direction' },
+  { src: '/images/archive/2.jpg', width: 800, height: 800, title: 'Archive Two', subtitle: 'Brand Identity' },
+  { src: '/images/archive/3.jpg', width: 1000, height: 800, title: 'Archive Three', subtitle: 'Packaging' },
+  { src: '/images/archive/4.jpg', width: 1000, height: 800, title: 'Archive Four', subtitle: 'Art Direction' },
+  { src: '/images/archive/5.jpg', width: 800, height: 800, title: 'Archive Five', subtitle: 'Editorial Design' },
+  { src: '/images/archive/6.jpg', width: 800, height: 1000, title: 'Archive Six', subtitle: 'Photography' },
+  { src: '/images/archive/7.jpg', width: 1000, height: 800, title: 'Archive Seven', subtitle: 'Motion' },
+  { src: '/images/archive/8.jpg', width: 800, height: 1000, title: 'Archive Eight', subtitle: 'Visual Identity' },
+  { src: '/images/archive/9.jpg', width: 1000, height: 800, title: 'Archive Nine', subtitle: 'Art Direction' },
+  { src: '/images/archive/10.jpg', width: 800, height: 1000, title: 'Archive Ten', subtitle: 'Exhibition Design' },
 ];
 
 export default archive;
