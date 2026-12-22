@@ -16,10 +16,17 @@
  * including every portfolio image, which costs money and adds latency to
  * pages that need no guarding at all.
  *
- * NOTE: this does not run under `npm start`. The CRA dev server serves
- * public/ directly and knows nothing about Vercel middleware, so locally the
- * deck is wide open and the gate is untestable. Use `vercel dev`, or a
- * preview deployment, to see it actually work.
+ * NOTE: this runs on a DEPLOYMENT ONLY. Not under `npm start`, which is the
+ * CRA dev server serving public/ straight off disk with no idea Vercel
+ * exists - and not under `vercel dev` either, which was measured on
+ * 2026-12-19 with CLI 50.44.0: it runs the api/ functions correctly but
+ * never loads this file, and a slide fetched with no cookie came back 200.
+ * An earlier version of this note sent people to `vercel dev` to test the
+ * gate; it does not work, and a gate you believe is on when it is off is
+ * worse than no gate.
+ *
+ * So locally the deck is wide open by every route, and the only honest way
+ * to see the gate work is a preview deployment or production. Both do.
  */
 
 import { next } from '@vercel/functions';
