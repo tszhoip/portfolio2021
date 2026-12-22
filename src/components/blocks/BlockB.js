@@ -83,9 +83,21 @@ const Toggle = styled.button`
   margin: 0;
   align-self: flex-start;
   cursor: pointer;
-  font-family: ${(props) => props.theme.layout.fontStack};
-  font-size: ${(props) => props.theme.text.size.M};
-  font-weight: ${(props) => props.theme.text.weight.reg};
+  /* The site's small type, not the display face the statement is set in:
+     Geist Regular at 10, set solid, tracked half a pixel. The same setting
+     as a thumbnail's label on the wall below, the menu's address and every
+     line in the footer - one size of small, everywhere.
+
+     Dropping it out of the paragraph's face is the point. At the foot of a
+     statement set large, a word in the SAME face at a smaller size reads as
+     the sentence trailing off. In the site's small face it reads as a
+     control, because that is what every other piece of 10px type on the
+     page is. The underline then confirms what the face already said. */
+  font-family: ${(props) => props.theme.layout.uiStack};
+  font-weight: ${(props) => props.theme.layout.uiRegular};
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.5px;
   color: ${(props) => props.$ink};
   /* Underlined rather than left as a bare word: at the end of a paragraph set
      in the same face, nothing else would say it can be clicked. */

@@ -6,6 +6,9 @@ import { color, space, layout, flexbox, position, width, zIndex } from "styled-s
 import { base } from '../theme';
 import { Thumbnail, ThumbnailFont, Wrap, Button, Container } from './Core';
 import { Type } from '../components/layout/Type';
+/* The wall's fields, for the widths they change at. Imported rather than
+   restated, so a card's shape and a card's column always move together. */
+import { FIELDS } from '../components/layout/wall';
 import { Colophon } from '../components/blocks/Colophon';
 import { BlockScrub } from '../components/blocks/BlockScrub';
 
@@ -126,28 +129,33 @@ const Kind = styled.div`
 `
 
 /* The picture is the shape, not the card: the card is as tall as the label
-   plus this. One ratio per orientation, so it reads the same at 375px and at
-   1900px - portrait below M, landscape from M up, which is the same width
-   where the wide cards stop spanning the full row. */
+   plus this.
+
+   The shape is the WALL's to decide now, at each of its three fields, rather
+   than this file's. It used to be written here - square on a phone, landscape
+   on a tablet, and only above 1400 the ratio the caller asked for - so the
+   wall could compose a row at 775 and have its shapes overruled on the way
+   down to the screen. A card that is 4x5 in the placement table is 4x5.
+
+   `$ratio` takes either one shape for every width, or three smallest-first,
+   which is the order layout/wall.js writes its fields in. The widths they
+   change at are read from that same file rather than restated here, because
+   a card whose column changes at one width and whose shape changes at
+   another is a card that is briefly neither - 4x5 in a slot cut for 5x4,
+   for the two hundred pixels where the two rules disagree. One source. */
+const shapeAt = (ratio, band) => (Array.isArray(ratio) ? ratio[band] : ratio);
+
 const Frame = styled.div`
     width: 100%;
     overflow: hidden;
     background-color: #f5f5f5;
 
     ${(props) => (props.$ratio
-    /* Given a ratio, the card follows the wall's three-step shape: square on
-       a phone, landscape on a tablet, and on a wide screen whatever shape the
-       project was set. */
     ? css`
-        aspect-ratio: ${props.theme.layout.ratio.square};
-
-        @media (min-width: ${props.theme.breakpoints.S}) {
-            aspect-ratio: ${props.theme.layout.ratio.landscape};
-        }
-
-        @media (min-width: ${props.theme.breakpoints.L}) {
-            aspect-ratio: ${props.$ratio};
-        }
+        ${FIELDS.map(({ from }, band) => {
+            const rule = `aspect-ratio: ${shapeAt(props.$ratio, band)};`;
+            return from ? `@media (min-width: ${from}) { ${rule} }` : rule;
+        }).join('\n        ')}
       `
     /* Given none, the card keeps the shape it always had. Work and anything
        else reading this component are untouched by the new wall. */

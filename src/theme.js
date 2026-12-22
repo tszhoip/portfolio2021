@@ -47,15 +47,25 @@ const maxWidth = '2000px';
 // `space` is the room around things - padding and margin. `gap` is the room
 // between things - the gutter, and the gaps inside a grid or flex row.
 //
-// Same numbers, so the two always agree; separate names, so a change to the
-// gutter does not move every margin on the site with it.
+// Separate names so a change to the gutter does not move every margin on the
+// site with it, and they no longer hold the same numbers: `gap.tight` is 4
+// where `space.tight` is 8. That is the split earning its keep rather than
+// breaking - the two scales were always measuring different things, and the
+// first time one of them needed to move on its own, it could.
 //
-// Flat across every breakpoint for now. Making a step respond to viewport
-// means giving that one step an array, not adding a token.
+// Why 4. The tightest gap on the site is the one between a thumbnail's label
+// and its picture, and between two cards standing side by side on the home
+// wall. Both are gaps that should read as "these belong together" rather than
+// as a space, and 8 was enough to be read as a space. The tightest PADDING is
+// a different measurement - room inside a box, where 4 is not enough to keep
+// text off an edge - so space.tight stays where it was.
+//
+// Flat across every breakpoint. Making a step respond to viewport means
+// giving that one step an array, not adding a token.
 const steps = { none: '0px', tight: '8px', snug: '16px', loose: '32px' };
 
 const space = { ...steps };
-const gap = { ...steps };
+const gap = { ...steps, tight: '4px' };
 
 // Card proportions. A ratio rather than a height, so a card is the same shape
 // at every width instead of drifting from portrait to landscape as the window

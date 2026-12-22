@@ -41,6 +41,16 @@ import { projectsMetadata } from './projectsMetadata';
  */
 
 export const projects = [
+  /* The ORDER of this list is the order of the wall, and the wall is composed
+     for it: layout/wall.js gives position 1 a narrow card, position 6 a card
+     that sits low, position 3 the full width of a phone. Reordering here
+     reorders pictures into slots that were drawn for them, so it is a layout
+     decision as much as a content one.
+
+     Read off the board: aboard, canoo brand, canoo system / coco,
+     storyteller, lululemon / nike, lululemon run, persona. Canoo Brand comes
+     before Canoo Digital because the board puts the brand in the middle of
+     the first row, where the wall's widest cards are. */
   {
     id: 3,
     title: 'Aboard, Visual Identity',
@@ -50,16 +60,6 @@ export const projects = [
     thumbnailHover: '/images/aboard/thumb-hover.jpg',
     hasContent: true,
     route: '/work/aboard'
-  },
-  {
-    id: 2,
-    title: 'Canoo, Design System',
-    name: 'Canoo Digital',
-    kind: 'Design System',
-    thumbnail: '/images/canoo-system/thumb.jpg',
-    thumbnailHover: '/images/canoo-system/thumb-hover.jpg',
-    hasContent: true,
-    route: '/work/canoo-system'
   },
   {
     id: 1,
@@ -77,6 +77,16 @@ export const projects = [
     route: '/work/canoo-brand'
   },
   {
+    id: 2,
+    title: 'Canoo, Design System',
+    name: 'Canoo Digital',
+    kind: 'Design System',
+    thumbnail: '/images/canoo-system/thumb.jpg',
+    thumbnailHover: '/images/canoo-system/thumb-hover.jpg',
+    hasContent: true,
+    route: '/work/canoo-system'
+  },
+  {
     id: 4,
     title: 'Coco Robotics, Branding',
     name: 'Coco Robotics',
@@ -90,17 +100,6 @@ export const projects = [
     hasContent: true,
     wide: true,
     route: '/work/coco-robotics'
-  },
-  {
-    id: 5,
-    title: 'Nike, Holiday Campaign',
-    name: 'Nike Campaign',
-    kind: 'Art Direction',
-    thumbnail: '/images/nike-campaign/thumb.jpg',
-    thumbnailHover: '/images/nike-campaign/thumb-hover.jpg',
-    hasContent: true,
-    hidden: true,
-    route: '/work/nike-campaign'
   },
   {
     id: 6,
@@ -124,6 +123,16 @@ export const projects = [
     thumbnailHover: '/images/lululemon-brand/thumb-hover.jpg',
     hasContent: true,
     route: '/work/lululemon-brand'
+  },
+  {
+    id: 5,
+    title: 'Nike, Holiday Campaign',
+    name: 'Nike Campaign',
+    kind: 'Art Direction',
+    thumbnail: '/images/nike-campaign/thumb.jpg',
+    thumbnailHover: '/images/nike-campaign/thumb-hover.jpg',
+    hasContent: true,
+    route: '/work/nike-campaign'
   },
   {
     id: 8,
