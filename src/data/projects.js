@@ -21,8 +21,6 @@ import { projectsMetadata } from './projectsMetadata';
  * - thumbnailHover: (optional) the frame the card actually shows. A .jpg
  *   renders as an image; a .mp4 renders as a silent looping video.
  * - thumbnailPoster: (optional) still frame held until a .mp4 loads
- * - thumbnailSmall: (optional) an image shown instead below 1400px, where the
- *   frame is squarer and would cut the sides off a wide one
  * - hidden: (optional) take the project off every list but leave its page
  *   and its URL working. Unlisted, not withdrawn. Applied at the bottom of
  *   this file; see the note there.
@@ -110,8 +108,9 @@ export const projects = [
     name: 'Storyteller',
     kind: 'Brand Identity, Visual Identity',
     thumbnail: '/images/project-6/thumb.jpg',
-    thumbnailHover: '/images/project-6/thumb-hover.jpg',
-    thumbnailSmall: '/images/project-6/thumb-small.jpg',
+    /* Upright, so the whole name fits. thumb-hover.jpg is the wide original,
+       which loses both ends of it in most of the frames. */
+    thumbnailHover: '/images/project-6/thumb-tall.jpg',
     hasContent: true,
     route: '/work/project-6'
   },
