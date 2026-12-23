@@ -179,10 +179,7 @@ export const ProjectTemplate = ({ projectNumber }) => {
         {/* Featured Projects Section with Main Menu */}
         <FeaturedProjectsSectionWrapper>
           <FeaturedProjectsWrapper>
-            <FeaturedProjects
-              currentProjectNumber={projectNumber}
-              allProjects={projectsMetadata}
-            />
+            <FeaturedProjects currentProjectNumber={projectNumber} />
           </FeaturedProjectsWrapper>
 
         </FeaturedProjectsSectionWrapper>
