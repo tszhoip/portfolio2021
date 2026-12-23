@@ -127,7 +127,11 @@ const text = {
   // value the base did not divide into: 56 is not a multiple of 24. Pixels
   // say what renders, and that is what /system has to print anyway.
   size: { S: '10px', M: '14px', L: '24px' },
-  weight: { reg: 400, bold: 700 },
+  // Three weights now. `light` is one step under reg, and it is here for
+  // type set LARGE: a statement at 48 or 64px carries its colour at 300 and
+  // reads as a voice rather than a notice, where the same 300 at 14 would go
+  // grey. The size decides whether it is available to you, not the token.
+  weight: { light: 300, reg: 400, bold: 700 },
   leading: { tight: 1, snug: 1.2, loose: 1.5 },
   steps: {
     S: {},

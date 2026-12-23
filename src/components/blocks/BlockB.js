@@ -75,38 +75,48 @@ const Content = styled.div`
   }
 `;
 
+/* The last word of the statement, not a control under it.
+ *
+ * It sits INSIDE the final paragraph rather than below it, at the
+ * statement's own size, face and weight, held back to a fifth of its
+ * colour. So the sentence ends and the word is simply there, the way a
+ * trailing ellipsis is there - the eye finds it on the way out of the
+ * paragraph instead of having to drop to a separate line and come back.
+ *
+ * It was 10px Geist on its own line before, which is the site's one size of
+ * small and read as a control, correctly. The trade is deliberate: a control
+ * announces itself and asks to be used, and this one should not interrupt a
+ * statement someone is still reading. Faint and large is a quieter invitation
+ * than small and solid.
+ *
+ * `font: inherit` is doing real work: it takes the size, the face, the
+ * weight, the leading and the ramp across every breakpoint off the Type it
+ * stands in, so the word cannot drift out of step with the sentence it ends
+ * when any of those change. There is no size written here at all.
+ *
+ * The underline stays, and matters more than it did. At 10px in a different
+ * face the word was obviously not part of the paragraph; at the paragraph's
+ * own size it is, and the underline is the only thing left saying it can be
+ * clicked. Hover goes UP rather than down - from a fifth to full - because
+ * what a faint word needs on hover is to be seen, not dimmed. */
 const Toggle = styled.button`
   appearance: none;
   background: none;
   border: 0;
   padding: 0;
   margin: 0;
-  align-self: flex-start;
   cursor: pointer;
-  /* The site's small type, not the display face the statement is set in:
-     Geist Regular at 10, set solid, tracked half a pixel. The same setting
-     as a thumbnail's label on the wall below, the menu's address and every
-     line in the footer - one size of small, everywhere.
-
-     Dropping it out of the paragraph's face is the point. At the foot of a
-     statement set large, a word in the SAME face at a smaller size reads as
-     the sentence trailing off. In the site's small face it reads as a
-     control, because that is what every other piece of 10px type on the
-     page is. The underline then confirms what the face already said. */
-  font-family: ${(props) => props.theme.layout.uiStack};
-  font-weight: ${(props) => props.theme.layout.uiRegular};
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: 0.5px;
-  color: ${(props) => props.$ink};
-  /* Underlined rather than left as a bare word: at the end of a paragraph set
-     in the same face, nothing else would say it can be clicked. */
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  opacity: 0.2;
   text-decoration: underline;
-  text-underline-offset: 0.25em;
+  text-underline-offset: 0.15em;
   transition: opacity 0.2s ease;
 
-  &:hover {
-    opacity: 0.6;
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
   }
 `;
 
@@ -127,20 +137,33 @@ export const BlockB = ({
     <Panel $panel={panel}>
       <Content $measure={width} $cap={cap}>
         {shown.map((line, index) => (
-          <Type key={line} as={index === 0 ? 'h1' : 'p'} size="L" color={text}>
+          <Type
+            key={line}
+            as={index === 0 ? 'h1' : 'p'}
+            size="L"
+            weight="light"
+            color={text}
+          >
             {line}
+            {/* Hung off the last line rather than rendered after the whole
+                stack, so when the rest opens the word travels to the end of
+                what is now the last paragraph instead of staying put under
+                the first. The space before it is a real one, inside the
+                paragraph's own flow, so the word wraps with the sentence. */}
+            {hasRest && index === shown.length - 1 && (
+              <>
+                {' '}
+                <Toggle
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => setOpen((was) => !was)}
+                >
+                  {open ? 'less' : 'more'}
+                </Toggle>
+              </>
+            )}
           </Type>
         ))}
-        {hasRest && (
-          <Toggle
-            type="button"
-            $ink={text}
-            aria-expanded={open}
-            onClick={() => setOpen((was) => !was)}
-          >
-            {open ? 'less' : 'more'}
-          </Toggle>
-        )}
       </Content>
     </Panel>
   );
