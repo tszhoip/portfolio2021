@@ -28,6 +28,10 @@ const lululemonMedia = '/images/lululemon-brand';
 const runIdMedia = '/images/lululemon-run-id';
 const systemMedia = '/images/canoo-system';
 const aboardMedia = '/images/aboard';
+const cocoMedia = '/images/coco-robotics';
+const nikeMedia = '/images/nike-campaign';
+const project6Media = '/images/project-6';
+const personaMedia = '/images/persona-robotics';
 
 export const projectsMetadata = {
   1: {
@@ -137,7 +141,24 @@ export const projectsMetadata = {
     descEN: 'Coco Robotics is an innovative company focused on robotic solutions. Through strategic branding and visual identity design, we established a comprehensive design system that reflects their cutting-edge technology and forward-thinking approach to robotics. The brand identity conveys precision, innovation, and reliability in the robotics industry.',
     descCN: 'Coco Robotics是一家专注于机器人解决方案的创新公司。通过战略品牌设计和视觉识别，我们建立了一套全面的设计系统，反映了他们在机器人技术中的前沿地位和前瞻性方法。品牌形象传达了机器人行业中的精确性、创新性和可靠性。',
     type: 'Branding',
-    feature: true
+    feature: true,
+    /* Hard rendered from the folder, so the page draws at once instead of
+       probing for names one by one. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${cocoMedia}/1.jpg`, ratio: '2250 / 903' },
+      { type: 'video', url: `${cocoMedia}/2-vid.mp4` },
+      { type: 'image', file: `${cocoMedia}/3.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/4.jpg`, ratio: '2250 / 1594' },
+      { type: 'grid', files: [`${cocoMedia}/5a.jpg`, `${cocoMedia}/5b.jpg`] },
+      { type: 'image', file: `${cocoMedia}/6.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/7.jpg`, ratio: '2250 / 1594' },
+      { type: 'grid', files: [`${cocoMedia}/8a.jpg`, `${cocoMedia}/8b.jpg`] },
+      { type: 'image', file: `${cocoMedia}/9.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/10.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/11.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/12.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/13.jpg`, ratio: '2250 / 903' },
+    ],
   },
   5: {
     slug: 'nike-campaign',
@@ -151,7 +172,18 @@ export const projectsMetadata = {
     descEN: 'Nike\'s 2019 holiday campaign needed to live in the SoHo store, not just hang on its walls. We took the campaign\'s tape graphic — a repeating band of swoosh and headline type — and treated it as the one device that could travel: into floor graphics that redraw the retail floor as a court, up into wall-height typography, through the motion on the in-store displays, and onto the fixtures themselves. The headline, It\'s Only A Crazy Dream Until You Do It, scales from a single strip of tape to the full height of the ground floor, with athlete lockups carrying the secondary message at eye level.',
     descCN: '耐克 2019 节日营销需要真正落地于 SoHo 门店，而不只是挂在墙上。我们以campaign的胶带图形——由 Swoosh 与标语重复排列而成的条带——作为唯一贯穿始终的视觉装置：延伸为将零售地面重新绘制成球场的地贴，向上放大为整墙字体，进入店内屏幕的动态内容，最终落到陈列道具之上。主标语 It\'s Only A Crazy Dream Until You Do It 从一条胶带放大到首层通高的尺度，运动员组合图则在视平线高度承载次级信息。',
     type: 'Campaign',
-    feature: true
+    feature: true,
+    /* Hard rendered from the folder, so the page draws at once instead of
+       probing for names one by one. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${nikeMedia}/1.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/2.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/3.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/4.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/5.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/6.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/7.jpg`, ratio: '1800 / 1200' },
+    ],
   },
   6: {
     title: 'Project 6',
@@ -164,7 +196,23 @@ export const projectsMetadata = {
     descEN: 'Project description coming soon. Please update from Google Sheet.',
     descCN: '项目描述即将推出。请从 Google Sheet 更新。',
     type: 'TBD',
-    feature: false
+    feature: false,
+    /* Hard rendered from the folder, so the page draws at once instead of
+       probing for names one by one. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${project6Media}/1.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/2.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/3.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/4.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/5.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/6.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/7.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/8.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/9.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/10.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/11.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/12.jpg`, ratio: '2880 / 1620' },
+    ],
   },
   /* Scaffolded 2026-12-09, awaiting media and copy. Each one carries an empty
      `media` array rather than no array at all: parseMediaArray returns a real
@@ -238,12 +286,13 @@ export const projectsMetadata = {
        the word ships in the bundle and the images stay on public URLs, so it
        is a courtesy screen, not protection. */
     locked: true,
-    /* No media key on purpose. An empty array is not "nothing here yet" -
-       parseMediaArray returns any array it is given, so media: [] means "this
-       project has exactly zero media" and the folder is never looked at.
-       Leaving the key off sends it down discoverMedia, which walks the folder
-       for 1.jpg, 2.jpg and so on, so images appear as soon as they land.
-       Swap in a hard-rendered list when the page wants a designed order. */
+    /* Hard rendered from the folder, so the page draws at once instead of
+       probing for names one by one. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${personaMedia}/1.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${personaMedia}/2.jpg`, ratio: '1806 / 1200' },
+      { type: 'image', file: `${personaMedia}/5.jpg`, ratio: '1800 / 1275' },
+    ],
   },
 };
 
