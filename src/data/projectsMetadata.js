@@ -23,11 +23,23 @@ const canooDescEN =
 const canooDescCN =
   'Canoo 是一家電動車初創公司，自 2018 年起一直走在創新出行方案的前沿。公司最初專注於城市通勤及訂閱服務等小眾市場，上市後將重心轉向商用車。這次策略轉型，令品牌需要重新審視其視覺形象。Brand Vision 項目旨在重新調整視覺與品牌訊息，以更貼切地反映公司不斷演變的理念與宗旨。';
 const canooType = 'Branding, Identity, Visual Direction';
+
+/* Coco copy, authored in public/images/coco-robotics/2-headline.txt and hard
+   rendered here, the same way Canoo's is. Two grammar slips were corrected
+   on the way in - "grown up" to "grow up", "were seeking" to "was seeking" -
+   and the .txt carries the same correction, so the folder and the page say
+   the same thing. The voice is otherwise untouched. */
+const cocoTaglineEN = 'A brand identity that needs to grow up';
+const cocoDescEN =
+  'A hard-working delivery company was seeking for a new mature branding to get ready for a bigger dream on autonomous delivery vehicle, made for any city. The new company direction visioning technology should be affordable, scalable, and human. We believe robotics will help cities run smoother, safer, and more sustainably.';
+const cocoType = 'Branding, Identity, Visual Direction';
+
 const canooMedia = '/images/canoo-brand';
 const lululemonMedia = '/images/lululemon-brand';
 const runIdMedia = '/images/lululemon-run-id';
 const systemMedia = '/images/canoo-system';
 const aboardMedia = '/images/aboard';
+const cocoMedia = '/images/coco-robotics';
 
 export const projectsMetadata = {
   1: {
@@ -136,8 +148,48 @@ export const projectsMetadata = {
     deliverable: 'Logos, Design System',
     descEN: 'Coco Robotics is an innovative company focused on robotic solutions. Through strategic branding and visual identity design, we established a comprehensive design system that reflects their cutting-edge technology and forward-thinking approach to robotics. The brand identity conveys precision, innovation, and reliability in the robotics industry.',
     descCN: 'Coco Robotics是一家专注于机器人解决方案的创新公司。通过战略品牌设计和视觉识别，我们建立了一套全面的设计系统，反映了他们在机器人技术中的前沿地位和前瞻性方法。品牌形象传达了机器人行业中的精确性、创新性和可靠性。',
-    type: 'Branding',
-    feature: true
+    type: cocoType,
+    feature: true,
+    /* Hard rendered from the folder: every file listed once, in order, so the
+       page makes exactly the requests it needs instead of probing for names
+       that may not exist. Re-render this list when the folder changes.
+
+       The opener is the video, and slot 2 is the credits block - the same
+       shape Canoo opens with. The file that was 2-vid.mp4 is now 1-vid.mp4,
+       byte for byte the same video moved forward one place, and the banner
+       that used to lead has gone.
+
+       Written out because discovery could not carry this. It knows one name
+       for a video, `<n>-vid.mp4`, so 5.mp4 is invisible to it, and it has no
+       name at all for a text block - and a miss is silent: the slot is simply
+       absent and the gallery closes over the hole. Aboard hit the same trap
+       with 3-brandguide.mp4.
+
+       Ratios are the files' own pixel dimensions, read off the files, so a
+       block holds its shape before the asset arrives and the page does not
+       jump as it loads. The grid pair takes none - MediaGridPair sets its
+       own two columns. */
+    media: [
+      { type: 'video', url: `${cocoMedia}/1-vid.mp4`, ratio: '1620 / 1080' },
+      {
+        type: 'blockA',
+        items: [
+          { label: 'Type', body: cocoType },
+          { label: 'Description', body: [cocoTaglineEN, cocoDescEN] },
+        ],
+      },
+      { type: 'image', file: `${cocoMedia}/3.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/4.jpg`, ratio: '2250 / 1594' },
+      { type: 'video', url: `${cocoMedia}/5.mp4`, ratio: '1280 / 720' },
+      { type: 'image', file: `${cocoMedia}/6.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/7.jpg`, ratio: '2250 / 1594' },
+      { type: 'grid', files: [`${cocoMedia}/8a.jpg`, `${cocoMedia}/8b.jpg`] },
+      { type: 'image', file: `${cocoMedia}/9.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/10.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/11.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/12.jpg`, ratio: '2250 / 1594' },
+      { type: 'image', file: `${cocoMedia}/13.jpg`, ratio: '2250 / 903' },
+    ],
   },
   5: {
     slug: 'nike-campaign',
