@@ -14,7 +14,7 @@ import styled, { createGlobalStyle, css } from 'styled-components';
  * Layout follows the soft-space reference: a hairline frame around the whole
  * thing, tab-shaped labels sitting on the header rule, and a rail of page
  * thumbnails down the right. The rail is the part that earns its keep - on a
- * fourteen-page deck a reviewer wants to see where they are and jump back to
+ * deck of this length a reviewer wants to see where they are and jump back to
  * slide four without scrolling past ten others.
  *
  * It does not go through PageWrapper. A client opening a link to their own
@@ -143,7 +143,7 @@ const Head = styled.header`
   border-bottom: ${FRAME} solid ${(props) => props.theme.colors.blk70};
 
   /* Sticky, because the counter on the right is the only thing telling a
-     reader where they are in fourteen slides, and a position indicator that
+     reader where they are in the deck, and a position indicator that
      scrolls off the top after the first page is not an indicator. Opaque, or
      the deck would run underneath it. */
   position: sticky;
@@ -254,10 +254,15 @@ const Note = styled(Caps)`
 
 /* ---- the deck ---- */
 
+/* No gap. The slides stack edge to edge and the hairline under each one is
+   the only thing between them, which is how a deck reads on paper - one
+   page ends, the next begins, nothing in between. A 32px channel of white
+   between two slides that are themselves mostly white read as a mistake in
+   the artwork rather than a space in the layout. */
 const Deck = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${(props) => props.theme.layout.gap.loose};
+  gap: ${(props) => props.theme.layout.gap.none};
 `;
 
 /* One slide. The page number and title that used to sit above it are gone:
@@ -306,7 +311,7 @@ const Spread = styled.img`
   aspect-ratio: 16 / 9;
   background-color: ${(props) => props.theme.colors.gre10};
   /* A rule underneath and nowhere else. A full box around every slide drew
-     fourteen frames inside one frame; the slides are already rectangles of
+     one frame per slide inside one frame; the slides are already rectangles of
      artwork on white and did not need outlining. What they do need is a
      line saying where one ends and the next begins. */
   border-bottom: ${FRAME} solid ${(props) => props.theme.colors.blk70};
@@ -327,7 +332,7 @@ const Rail = styled.nav`
     width: ${RAIL};
     overflow-y: auto;
     /* The rail is an index, not a feature. No scrollbar chrome competing
-       with fourteen thumbnails in a 132px column. */
+       with the thumbnails in a 132px column. */
     scrollbar-width: none;
     &::-webkit-scrollbar { display: none; }
   }
@@ -360,7 +365,7 @@ const Chip = styled.button`
  *
  * Drawn in the overlay rather than burnt into the files so the originals
  * stay clean and the mark can be turned off per client without re-exporting
- * fourteen images. */
+ * the deck. */
 const stamp = (label) => {
   const when = new Date()
     .toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })

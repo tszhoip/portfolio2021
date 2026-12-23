@@ -30,21 +30,29 @@ export const CLIENTS = {
        screenshot, so a leaked image says who it was sent to and when. The
        machinery stays in place either way; this is the only switch. */
     watermark: false,
+    /* The filenames are the plain numbers the deck exports as, not slugs.
+       That is deliberate. The title is already typed here, and the rail
+       reads it from here - the filename does no work beyond pointing at a
+       file. Naming the files after their titles meant renaming thirteen
+       exports by hand every time a slide moved or a headline changed, and
+       a rename that is forgotten is a slide that silently 404s. Numbers
+       survive a re-export: drop the folder in, and only this list moves.
+       Each slide carries its own page number in the artwork, so `page`
+       below is what the reader sees on the slide, not an index. */
     files: [
-      { page: '01', title: 'Cover', file: '01-cover.jpg' },
-      { page: '02', title: 'Index', file: '02-index.jpg' },
-      { page: '03', title: 'The Insight', file: '03-the-insight.jpg' },
-      { page: '04', title: 'The Map', file: '04-the-map.jpg' },
-      { page: '05', title: 'The Audience', file: '05-the-audience.jpg' },
-      { page: '06', title: 'Brand Attributes', file: '06-brand-attributes.jpg' },
-      { page: '07', title: 'The Wordmark, Refined', file: '07-the-wordmark-refined.jpg' },
-      { page: '08', title: 'RheoFit, Evolved', file: '08-rheofit-evolved.jpg' },
-      { page: '09', title: 'Moodboard', file: '09-moodboard.jpg' },
-      { page: '10', title: 'Poster · Every Day', file: '10-poster-every-day.jpg' },
-      { page: '11', title: 'Campaign Strategy', file: '11-campaign-strategy.jpg' },
-      { page: '12', title: 'Next Step', file: '12-next-step.jpg' },
-      { page: '13', title: 'Why MHZ', file: '13-why-mhz.jpg' },
-      { page: '14', title: 'Thank You', file: '14-thank-you.jpg' },
+      { page: '01', title: 'A Second Opinion', file: '1.jpg' },
+      { page: '02', title: 'Contents', file: '2.jpg' },
+      { page: '03', title: 'The Insight', file: '3.jpg' },
+      { page: '04', title: 'The Tagline', file: '4.jpg' },
+      { page: '05', title: 'Tagline · Two Moments', file: '5.jpg' },
+      { page: '06', title: 'The Imagery', file: '6.jpg' },
+      { page: '07', title: 'Typography', file: '7.jpg' },
+      { page: '08', title: 'Typography · In Use', file: '8.jpg' },
+      { page: '09', title: 'Strategy', file: '9.jpg' },
+      { page: '10', title: 'Next Step · Brand Direction Sprint', file: '10.jpg' },
+      { page: '11', title: 'Fewer Brands, Closer Work', file: '11.jpg' },
+      { page: '12', title: 'Two Directors', file: '12.jpg' },
+      { page: '13', title: 'Thank You', file: '13.jpg' },
     ],
   },
 };
