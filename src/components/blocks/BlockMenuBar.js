@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
 /**
  * BlockMenuBar - the site menu.
@@ -17,11 +17,14 @@ import styled from 'styled-components';
  * its own column count, so the bar does not sit on the site's twelve the whole
  * way down:
  *
- *            columns   gutter   mark   address      Work / Shop / Hi
- *     380       4         8      col 1   -          packed into cols 3-4
- *     775       6        16      col 1   col 2      cols 4, 5, 6
- *     1280     12        16      col 1   col 3      cols 10, 11, 12
- *     2000     12        16      col 1   col 3      cols 10, 11, 12
+ *            columns   gutter   mark   address      Work / About / Shop / Hi
+ *     380       4         8      col 1   -          packed to the right, no Shop
+ *     775       6        16      col 1   col 2      cols 3, 4, 5, 6
+ *     1280     12        16      col 1   col 3      cols 9, 10, 11, 12
+ *     2000     12        16      col 1   col 3      cols 9, 10, 11, 12
+ *
+ * The boards were drawn with three links. About came later and took the
+ * column to the left of them, so Shop and Hi are still where they were drawn.
  *
  * The 1280 and 2000 drawings are the same layout at two widths, so they are
  * one rule here rather than two.
@@ -173,11 +176,11 @@ const AddressCell = styled(Item)`
   }
 `;
 
-/* The three links are one grid item holding its own field, not three items
-   loose in the bar's field.
+/* The links are one grid item holding its own field, not items loose in the
+   bar's field.
 
-   From 775 that inner field is three columns the width of the bar's own, so
-   each link still sets to the right edge of a real column and the three step
+   From 775 that inner field is four columns the width of the bar's own, so
+   each link still sets to the right edge of a real column and the links step
    with the field rather than with their own word lengths. At 380 the drawing
    does not give them a column each - they pack to the right edge as a set -
    so there the inner field is a flex row instead. */
@@ -196,14 +199,14 @@ const LinkGroup = styled.div`
   gap: ${LINK_PACK_GAP};
 
   @media (min-width: ${FROM_775}) {
-    grid-column: 4 / span 3;
+    grid-column: 3 / span 4;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: ${(props) => props.theme.layout.grid.gutter};
   }
 
   @media (min-width: ${FROM_1280}) {
-    grid-column: 10 / span 3;
+    grid-column: 9 / span 4;
   }
 `;
 
@@ -256,6 +259,129 @@ const Link = styled.button`
   }
 `;
 
+/* THE RUNNER
+ *
+ * The shop is closed, so Shop is a word rather than a link: it goes nowhere,
+ * and pointing at it swaps the word for "Coming Soon" running through the
+ * same column. Nothing beside it moves.
+ *
+ * It needs a pointer to say so, so phones and touch screens do not get the
+ * word at all, and the other links close up next to Hi.
+ *
+ * To open the shop: put a plain <LinkCell> and <Link> back in its place here,
+ * and the page back on the /shop route in App.js. */
+const SOON = 'Coming Soon';
+/* A fifth under the links' 24, so it reads as a note in the word's place
+   rather than as another link. */
+const SOON_SIZE = '19px';
+/* The word Shop as it draws at the links' 24, and the most the runner reaches
+   past it on either side. */
+const SHOP_WIDTH = '57px';
+const SOON_REACH = '48px';
+const SOON_EDGE = '16px';
+const WITH_POINTER = (props) => `(min-width: ${props.theme.breakpoints.S}) and (hover: hover)`;
+
+const run = keyframes`
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+`;
+
+const WorkCell = styled(LinkCell)`
+  grid-column: 2;
+
+  @media ${WITH_POINTER} {
+    grid-column: 1;
+  }
+`;
+
+const ShopCell = styled(LinkCell)`
+  display: none;
+  position: relative;
+
+  @media ${WITH_POINTER} {
+    display: flex;
+  }
+`;
+
+/* Centred on the word, which sets to the right of its column, and reaching the
+   same distance past it on both sides: the word alone is too narrow a window
+   to read anything through. The reach is whatever the column has spare, which
+   keeps it off Work and Hi. Taller than the line so no letter is shaved. */
+const Runner = styled.span`
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  left: max(0px, calc(100% - ${SHOP_WIDTH} - ${SOON_REACH}));
+  right: max(-${SOON_REACH}, calc(${SHOP_WIDTH} - 100%));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  /* The words thin out at both ends rather than being sliced off. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 ${SOON_EDGE}, #000 calc(100% - ${SOON_EDGE}), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 ${SOON_EDGE}, #000 calc(100% - ${SOON_EDGE}), transparent);
+  opacity: 0;
+  /* The word underneath is what is pointed at, in and out of the fade. */
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+`;
+
+/* Two identical sets moved by exactly one of them, so the loop has no seam. */
+const RunnerTrack = styled.span`
+  display: flex;
+  flex: none;
+  /* Starts clear of the soft edge, so the first letter opens at full ink. */
+  margin-left: ${SOON_EDGE};
+  animation: ${run} 14s linear infinite;
+  /* Paused rather than taken off, so the words fade from where they are
+     instead of jumping back to the start on the way out. */
+  animation-play-state: paused;
+  font-size: ${SOON_SIZE};
+  color: ${(props) => props.theme.colors.blk60};
+
+  /* One word space, so the copies read on as a single line. */
+  span {
+    padding-right: 0.25em;
+  }
+`;
+
+const ClosedLink = styled(Link)`
+  cursor: default;
+
+  &:hover {
+    opacity: 1;
+  }
+
+  /* One fades out before the other is fully in, both ways round, so the two
+     words never sit on top of each other at full strength. */
+  > span:first-child {
+    transition: opacity 0.3s ease 0.15s;
+  }
+
+  &:hover > span:first-child,
+  &:focus-visible > span:first-child {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
+  &:hover ${Runner},
+  &:focus-visible ${Runner} {
+    opacity: 1;
+    transition-delay: 0.15s;
+  }
+
+  &:hover ${RunnerTrack},
+  &:focus-visible ${RunnerTrack} {
+    animation-play-state: running;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ${RunnerTrack} {
+      animation: none;
+    }
+  }
+`;
+
 export const BlockMenuBar = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -294,12 +420,25 @@ export const BlockMenuBar = () => {
         </AddressCell>
 
         <LinkGroup>
-          <LinkCell>
+          <WorkCell>
             <Link onClick={() => navigate('/work')}>Work</Link>
-          </LinkCell>
+          </WorkCell>
           <LinkCell>
-            <Link onClick={() => navigate('/Shop')}>Shop</Link>
+            <Link onClick={() => navigate('/About')}>About</Link>
           </LinkCell>
+          <ShopCell>
+            <ClosedLink type="button" data-closed aria-disabled="true" aria-label={`Shop, ${SOON}`}>
+              <span>Shop</span>
+              <Runner aria-hidden="true">
+                <RunnerTrack>
+                  <span>{SOON}</span>
+                  <span>{SOON}</span>
+                  <span>{SOON}</span>
+                  <span>{SOON}</span>
+                </RunnerTrack>
+              </Runner>
+            </ClosedLink>
+          </ShopCell>
           <LinkCell>
             <Link onClick={() => navigate('/contact')}>Hi &rarr;</Link>
           </LinkCell>

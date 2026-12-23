@@ -45,7 +45,7 @@ function CanooB() {
         <Container width={[1, 1 / 2, 1 / 2, 1 / 2]} flexDirection={[1]} flexWrap="wrap">
           <Blockitem
             title="Description / EN "
-            body="Innocell is a hostal slash coworking space that located right next to the university. The Hotel is embrassing tech forward experience that anything can be controled through an app. The art direction was nomad style with neumorphism touch."
+            body="Innocell is a hostel and coworking space located right next to the university. It embraces a tech-forward experience where everything can be controlled through an app. The art direction is nomadic in style, with a touch of neumorphism."
           />
           <Blockitem
             title="説明 / JP"

@@ -66,7 +66,7 @@ export const Airpro = (props) => {
     window.location.href = 'https://buy.stripe.com/00g4gQ5UY5j5abe8wA';
   };
   const handlelicense = () => {
-    window.location.href = '/license';
+    window.location.href = '/terms#license';
   };
   const theme = useTheme();
   const isMobile = window.innerWidth <= parseInt(theme.breakpoints.M, 10);
@@ -76,13 +76,13 @@ export const Airpro = (props) => {
       content:
         <Wrap flexDirection='column' height="100%" justifyContent="space-between" padding="loose">
           <Type as="h2" pl={2} fontFamily={[1]} fontWeight={[700]} size="L" >
-            AIR FORCE 1
+            AIR PRO
           </Type>
           <Type as="h2" pl={2} fontFamily={[1]} variant='indent' fontWeight={[700]} size="L" >
             (169)
           </Type>
           <Type pl={2} fontFamily={[1]} fontWeight={[700]} size="S" width="80%">
-            Air Force One is the official air traffic control designated call sign for a United States Air Force aircraft carrying the president of the United States. In common parlance, the term is used to denote U.S. Air Force aircraft modified and used to transport the president and a metonym for the primary presidential aircraft, VC-25, although it can be used to refer to any Air Force aircraft the president travels on.(1)(2)
+            AIR™ is a clean, versatile typeface by MHZ Design Office. A limited character set, drawn in six styles from light to bold, for branding, packaging and signage.
           </Type>
           <BlockList title="formats" description={"OTF, TTF (variable), WOFF, WOFF2"} />
           <BlockList title="formats" description={"OTF, TTF (variable), WOFF, WOFF2"} />
@@ -96,8 +96,7 @@ export const Airpro = (props) => {
       label: 'Body',
       content:
         <Type as="h2" pl={2} fontFamily={[1]} fontWeight={[700]} size="S" >
-          Lower priced for a reason. This phrase encapsulates how MUJI first began in 1980. We launched products that might almost be regarded as substandard if based on traditional criteria.<br /><br />Focusing on our three priorities of “selection of materials,” “streamlining of processes,” and “simplification of packages,” we have grown into a brand with over 7,000 no-frills quality products.
-          This site introduces MUJI from various perspectives such as Message from MUJI / Products and Services / Stores / MUJI's Expanding Activities.<br /><br />
+          AIR™ was drawn to be functional first, with as little design as possible. It works in combination or on its own, from branding and marketing to product packaging and signage.
         </Type>,
     },
     // Add more tabs as needed
@@ -110,7 +109,7 @@ export const Airpro = (props) => {
     <ThemeProvider theme={base}>
       <Container width='100%' flexDirection='column' flexWrap="wrap" alignItems='center' justifyContent="center" bg="#f5f5f5">
 
-        <BlockHeader title="AIR PRO™" description="A Modern Version of Air Force font" handleBuyClick={handleBuyClick} buttonText='BUY' />
+        <BlockHeader title="AIR PRO™" description="A Modern Version of the Air Force Font" handleBuyClick={handleBuyClick} buttonText='BUY' />
 
         <Wrap width={[1, 1, 1, 1]} mt="loose">
           {isMobile ? (

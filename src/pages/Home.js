@@ -15,7 +15,7 @@ import projects from '../data/projects';
    count, press features and a team size - those are the studio's to state,
    not this file's to invent. */
 const BLURB = [
-  'MHZ Design Office is a brand design studio in Los Angeles, led by M. Han and Tsz. We build identities and the systems that hold them together, so a brand still reads as itself in the hands that run it next.',
+  'MHZ Design Office is a brand design studio in Los Angeles, led by Michelle W Han and Tsz. We build identities and the systems that hold them together, so a brand still reads as itself in the hands that run it next.',
   'Most of the work is for companies making physical things: Canoo, Coco Robotics, Persona Robotics, lululemon, Nike, Aboard. Brand and system are one job here, and the system outlasts the launch.',
 ];
 

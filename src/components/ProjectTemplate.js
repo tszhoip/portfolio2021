@@ -85,7 +85,7 @@ export const ProjectTemplate = ({ projectNumber }) => {
     role: "Design Lead",
     deliverable: "Art Direction, Design System",
     descEN: "Project description in English",
-    descCN: "项目中文描述",
+    descCN: "項目中文描述",
   };
 
   return (

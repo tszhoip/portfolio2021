@@ -25,12 +25,11 @@ function CanooB() {
         <Container width={[1, 1 / 2, 1 / 2, 1 / 2]} flexDirection={[1]} flexWrap="wrap">
           <Blockitem
             title="Title"
-            body="CanooB Brand Identity"
+            body="Joy &amp; Peace"
           />
           <Blockitem
             title="Credit"
-            body="Program Lead - Nathan Smith
-                  Design Lead - Tsz Ho Ip"
+            body="Design Lead - Tsz Ho Ip"
           />
           <Blockitem
             title="Yr"
@@ -43,8 +42,8 @@ function CanooB() {
             body="JOY & PEACE symbolizes European footwear excellence with unique designs and exquisite Italian craftsmanship, providing a distinct sense of joy and harmony for each esteemed customer. Evolving into a European Goods Galleria, the brand now caters to the fashion-forward aspirations of young individuals."
           />
           <Blockitem
-            title="説明 / CN"
-            body="JOY & PEACE 以独特的设计和精湛的意大利工艺象征着欧洲鞋履的卓越品质，为每一位尊贵的顾客带来独特的欢乐与和谐感。该品牌现已发展成为欧洲商品广场，迎合了年轻人的时尚追求。"
+            title="說明 / CN"
+            body="JOY &amp; PEACE 以獨特的設計和精湛的意大利工藝，象徵歐洲鞋履的卓越品質，為每一位尊貴的顧客帶來獨特的歡樂與和諧感。品牌現已發展成為歐洲精品廊，迎合年輕人對時尚的追求。"
           />
         </Container>
       </Container>

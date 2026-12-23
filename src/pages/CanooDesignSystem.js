@@ -65,8 +65,8 @@ function CanooDesignSystem() {
               body="To enhance Canoo's design and development processes, we aim to establish a comprehensive design system rooted in functionalism. By addressing the current challenges of misalignment, slow turnaround times, and inconsistent aesthetics, we can streamline workflows, improve code quality, and ensure adherence to our company's minimalist design philosophy. Our solution involves creating a centralized repository of reusable UI components, developing a detailed style guide, implementing a version control system, and providing ongoing training and support. This approach will foster collaboration between design and development teams, accelerate project timelines, and deliver high-quality products that align with our brand identity."
             />
             <Blockitem
-              title="项目 / CN"
-              body="为了提升 Canoo 的设计和开发流程，我们旨在建立一个基于功能主义的综合设计系统。通过解决当前存在的错位、缓慢的周转时间和不一致的美学问题，我们可以简化工作流程，提高代码质量，并确保遵守公司简约的设计理念。我们的解决方案包括创建一个集中的可重用 UI 组件库、开发详细的样式指南、实施版本控制系统以及提供持续的培训和支持。这种方法将促进设计和开发团队之间的协作，加快项目时间表，并交付与我们品牌形象相符的高质量产品。"
+              title="項目 / CN"
+              body="為了提升 Canoo 的設計與開發流程，我們旨在建立一個以功能主義為根基的綜合設計系統。透過解決當前協作脫節、周轉緩慢和視覺風格不一致的問題，我們可以簡化工作流程、提高程式碼質素，並確保貫徹公司的極簡設計理念。我們的方案包括建立可重用 UI 元件的中央資源庫、制定詳細的風格指南、實施版本控制系統，以及提供持續的培訓和支援。這種方法將促進設計與開發團隊之間的協作，加快項目進度，並交付與品牌形象一致的高質素產品。"
             />
           </Container>
         </Container>

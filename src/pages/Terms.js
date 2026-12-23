@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { Wrap, Container } from '../component/Core'
 import styled from 'styled-components'
 import { Type } from '../components/layout/Type'
@@ -63,8 +64,12 @@ const MailLink = styled.a`
 
 const Mail = () => <MailLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</MailLink>;
 
+const TABS = ['privacy', 'license', 'shipping'];
+
 function Terms() {
-  const [activeTab, setActiveTab] = useState('privacy');
+  // /terms#license opens on that tab, which is where the old /license lands
+  const asked = useLocation().hash.slice(1);
+  const [activeTab, setActiveTab] = useState(TABS.includes(asked) ? asked : 'privacy');
 
   return (
     <Page width={['100%', '100%', '100%', '80%']} flexDirection={['column', 'column', 'row', 'row']} flexWrap="no wrap" alignItems='start' justifyContent="center">

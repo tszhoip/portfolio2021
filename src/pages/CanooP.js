@@ -43,11 +43,11 @@ function CanooP() {
         <Container width={[1, 1 / 2, 1 / 2, 1 / 2]} flexDirection={[1]} flexWrap="wrap">
           <Blockitem
             title="Description / EN "
-            body="An electric vehicle startup, has been at the forefront of innovative mobility solutions since 2018. Process is always an important to explore and discover."
+            body="Canoo, an electric vehicle startup, has been at the forefront of innovative mobility solutions since 2018. Process is always an important way to explore and discover."
           />
           <Blockitem
-            title="説明 / CN"
-            body="一家电动汽车初创公司自 2018 年以来一直处于创新移动解决方案的前沿。流程始终是探索和发现的重要内容。"
+            title="說明 / CN"
+            body="Canoo 是一家電動車初創公司，自 2018 年起一直走在創新出行方案的前沿。流程始終是探索與發現的重要一環。"
           />
         </Container>
       </Container>

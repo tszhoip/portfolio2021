@@ -24,7 +24,7 @@ function Shopify() {
         <Container width={[1, 1 / 2, 1 / 2, 1 / 2]} flexDirection={[1]} flexWrap="wrap">
           <Blockitem
             title="Title"
-            body="shopify: case study"
+            body="Shopify: Case Study"
           />
           <Blockitem
             title="Credit"
@@ -38,7 +38,7 @@ function Shopify() {
         <Container width={[1, 1 / 2, 1 / 2, 1 / 2]} flexDirection={[1]} flexWrap="wrap">
           <Blockitem
             title="Description / EN "
-            body="Case study for major shopify brand, the idea is to optimize user expereience for online shopping experience"
+            body="A case study for a major Shopify brand. The idea is to optimize the online shopping experience."
           />
           <Blockitem
             title="説明 / JP"

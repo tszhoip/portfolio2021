@@ -4,7 +4,6 @@ import './style/app.css';
 import Home from './pages/Home';
 import Work from './pages/Work';
 import About from './pages/About';
-import Figs from './pages/Figs';
 import Nike from './pages/Nike';
 import Shopify from './pages/Shopify'
 import CanooB from './pages/CanooB';
@@ -23,15 +22,10 @@ import Project9 from './pages/work/Project9';
 import Logo from './pages/Logo';
 import Inno from './pages/inno';
 import Snap from './pages/Snap';
-import Joy from './pages/Joy';
-import Shop from './pages/Shop';
-import License from './pages/License';
-import Privacy from './pages/Privacy';
 import Library from './pages/Library';
 import DesignSystem from './pages/DesignSystem';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
-import { Airpro } from './pages/f-airpro';
 import ClientAccess from './pages/ClientAccess';
 
 import { Routes, BrowserRouter as Router, Route, Navigate, useLocation } from 'react-router-dom';
@@ -66,9 +60,16 @@ function App() {
           <Route path="/client/:client" element={<ClientAccess />} />
           <Route path="/work" element={<PageWrapper component={<Work />} />}/>
           <Route path="/About" element={<PageWrapper component={<About />} />}/>
-          <Route path="/Shop" element={<PageWrapper component={<Shop />} />} />
-          <Route path="/f-airpro" element={<PageWrapper component={<Airpro />} />} />
-          <Route path="/figs" element={<PageWrapper component={<Figs />} />} />
+          {/* Closed for now, so an old link lands on the home page. To reopen:
+              import pages/Shop and put it back here, and see THE RUNNER in
+              components/blocks/BlockMenuBar.js. */}
+          <Route path="/Shop" element={<Navigate to="/" replace />} />
+          {/* A product page, so it is closed along with the shop. */}
+          <Route path="/f-airpro" element={<Navigate to="/" replace />} />
+          {/* These two never had their own pictures, only a stand-in logo. The
+              page files are kept for when there is work to show. */}
+          <Route path="/figs" element={<Navigate to="/work" replace />} />
+          <Route path="/joy" element={<Navigate to="/work" replace />} />
           <Route path="/shopify" element={<PageWrapper component={<Shopify />} />} />
           <Route path="/nike" element={<PageWrapper component={<Nike />} />} />
           <Route path="/Inno" element={<PageWrapper component={<Inno />} />} />
@@ -79,7 +80,6 @@ function App() {
           <Route path="/CanooP" element={<PageWrapper component={<CanooP/>} />} />
           <Route path="/snap" element={<PageWrapper component={<Snap/>} />} />
           <Route path="/archive" element={<PageWrapper component={<Snap/>} />} />
-          <Route path="/joy" element={<PageWrapper component={<Joy/>} />} />
           <Route path="/work/canoo-brand" element={<PageWrapper component={<Project1/>} />} />
           <Route path="/work/canoo-system" element={<PageWrapper component={<Project2/>} />} />
           {/* the old numbered URL is live and may be linked, so it redirects
@@ -96,8 +96,9 @@ function App() {
           <Route path="/work/lululemon-brand" element={<PageWrapper component={<Project7/>} />} />
           <Route path="/work/lululemon-run-id" element={<PageWrapper component={<Project8/>} />} />
           <Route path="/work/persona-robotics" element={<PageWrapper component={<Project9/>} />} />
-          <Route path="/license" element={<PageWrapper component={<License/>} />} />
-          <Route path="/Privacy" element={<PageWrapper component={<Privacy/>} />} />
+          {/* The old pages carried another company's terms. One set now, ours. */}
+          <Route path="/license" element={<Navigate to="/terms#license" replace />} />
+          <Route path="/Privacy" element={<Navigate to="/terms#privacy" replace />} />
           <Route path="/terms" element={<PageWrapper component={<Terms/>} />} />
           <Route path="/contact" element={<PageWrapper component={<Contact/>} />} />
           <Route path="/library" element={<PageWrapper component={<Library/>} />} />

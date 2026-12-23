@@ -258,7 +258,7 @@ const HiLink = styled.button`
    is set server-side in api/send-email.js and is deliberately not taken from
    anything the page says. Changing this changes what the footer advertises,
    not what the form does. */
-const INQUIRY_EMAIL = 'tsz@mhzdesignoffice.com';
+const INQUIRY_EMAIL = 'hello@mhzdesignoffice.com';
 
 const LINKS = [
   { label: 'About', to: '/About' },

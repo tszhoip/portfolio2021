@@ -77,7 +77,7 @@ function Snap() {
         <Section>
           <Type as="h1" size="L">Archive</Type>
           <Type size="M" muted>
-            A curated collection of modern minimalist &amp; wabi-sabi graphical design
+            A curated collection of modern minimalist &amp; wabi-sabi graphic design
           </Type>
         </Section>
 
