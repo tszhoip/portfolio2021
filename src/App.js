@@ -61,7 +61,7 @@ function App() {
           <Route path="/work" element={<PageWrapper component={<Work />} />}/>
           <Route path="/About" element={<PageWrapper component={<About />} />}/>
           {/* Closed for now, so an old link lands on the home page. To reopen:
-              import pages/Shop and put it back here, and see THE RUNNER in
+              import pages/Shop and put it back here, and add the link in
               components/blocks/BlockMenuBar.js. */}
           <Route path="/Shop" element={<Navigate to="/" replace />} />
           {/* A product page, so it is closed along with the shop. */}
