@@ -28,10 +28,11 @@ import Terms from './pages/Terms';
 import Contact from './pages/Contact';
 import ClientAccess from './pages/ClientAccess';
 
-import { Routes, BrowserRouter as Router, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, BrowserRouter as Router, Route, Navigate } from 'react-router-dom';
 import { Container } from './component/Core';
 
 import PageWrapper from './pages/PageWrapper';
+import { useSoftLocation } from './components/layout/useSoftLocation';
 import { BlockFooter } from './component/Block';
 
 
@@ -42,17 +43,16 @@ import { BlockFooter } from './component/Block';
 
    It lives out here rather than inside each page because it is global; this
    wrapper is what lets one route opt out without the other thirty opting in. */
-const SiteFooter = () => {
-  const { pathname } = useLocation();
+const SiteFooter = ({ pathname }) => {
   if (pathname.toLowerCase().startsWith('/client')) return null;
   return <BlockFooter />;
 };
 
-function App() {
+const Pages = () => {
+  const location = useSoftLocation();
   return (
-    <Router>
-      <Container width={[1, 1, 1, 1]} display="flex" flexDirection="column" justifyContent="center" alignItems="center">
-        <Routes>
+      <>
+        <Routes location={location}>
           <Route path="/" element={<PageWrapper component={<Home />} />} />
           {/* No PageWrapper: a client sent a link to their own deck gets the
               deck, not the portfolio's navigation. The gate that actually
@@ -104,7 +104,16 @@ function App() {
           <Route path="/library" element={<PageWrapper component={<Library/>} />} />
           <Route path="/system" element={<PageWrapper component={<DesignSystem/>} />} />
         </Routes>
-        <SiteFooter />
+        <SiteFooter pathname={location.pathname} />
+      </>
+  );
+};
+
+function App() {
+  return (
+    <Router>
+      <Container width={[1, 1, 1, 1]} display="flex" flexDirection="column" justifyContent="center" alignItems="center">
+        <Pages />
       </Container>
     </Router>
   );
