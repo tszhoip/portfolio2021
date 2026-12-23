@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import styled, { keyframes } from 'styled-components';
+import { base } from '../../theme';
 import archive from '../../data/archive';
 
 /**
@@ -99,19 +100,28 @@ import archive from '../../data/archive';
  * stood in them, and the air came from the slack inside a cell rather than
  * from the gap. There is no slack now.
  *
- * Both gaps carry the same 8%, and the lockups came down from the board's
- * 396 and 680, because the row read slightly tight as first drawn. Smaller
- * pictures and wider gaps pull in the same direction, which is why both
- * moved at once rather than one of them moving twice as far.
+ * The lockups came down from the board's 396 and 680 - to 360 and 600, then
+ * to 344 and 560 - and the gaps opened, because the row kept reading
+ * slightly tight. Smaller pictures and wider gaps pull in the same
+ * direction, which is why both moved at once rather than one of them moving
+ * twice as far.
  *
- * The 32 and 122 are kept visible with the factor applied to them rather
- * than multiplied out, so the step away from the board stays legible and
- * one number undoes it. */
-const LOOSER = 1.08;
+ * It has been opened in steps - 8%, then 10% on top of that, on both gaps -
+ * and the row gap once more by 4% on its own, which is where the two part
+ * company. The air stacked between two thumbnails in a column reads tighter
+ * than the same number of pixels standing between two columns, because the
+ * lower thumbnail's label sits in it and fills some of it up.
+ *
+ * Each step is left as its own factor rather than resolved to 1.188 and
+ * 1.23552 - the same reason the 32 and 122 are kept visible with the
+ * factors applied to them instead of multiplied out. Every step away from
+ * the board stays legible, and any one of them undoes on its own. */
+const LOOSER = 1.08 * 1.1;
+const ROW_EXTRA = 1.04;
 const BOARD = {
-  lockup: 360,
-  crosser: 600,
-  row: 32 * LOOSER,
+  lockup: 344,
+  crosser: 560,
+  row: 32 * LOOSER * ROW_EXTRA,
   column: 122 * LOOSER,
 };
 
@@ -130,6 +140,37 @@ const PICTURE = {
   pair: (BOARD.lockup - CAPTION) / BAND_FULL,
   crosser: (BOARD.crosser - CAPTION) / BAND_FULL,
 };
+
+/* THE PHONE HAS NO LABELS
+ *
+ * On a phone the row carries pictures and nothing else. Two lines of 10px
+ * type above a 165px picture is a caption nearly a sixth as tall as the
+ * thing it names, and at that size it stops reading as a label and starts
+ * reading as clutter standing between the pictures. The work above has the
+ * names on it; this row is the shelf you walk past.
+ *
+ * The space goes back to the picture rather than being left empty - the
+ * whole lockup IS the picture here, which is the second table below. Left
+ * empty it would be 24px of air above every picture with nothing in it, and
+ * the two lines across the band would stop meaning anything.
+ *
+ * Note what this does NOT do: it does not shrink the type. 10px is the
+ * site's one size of small, on the wall, in the menu and in the footer, and
+ * a smaller one here would be a size that exists nowhere else on the site to
+ * say something less important than everything else - which is not what the
+ * archive is. Either the label is at the site's size or it is not there.
+ *
+ * breakpoints.S, imported rather than written as 600, and the two queries
+ * are a true complement: the duration ladders below must never both apply,
+ * and 600/600 written the usual sloppy way would overlap on exactly one
+ * pixel column. */
+const PICTURE_BARE = {
+  pair: BOARD.lockup / BAND_FULL,
+  crosser: BOARD.crosser / BAND_FULL,
+};
+
+const ON_PHONE = `(max-width: ${parseFloat(base.breakpoints.S) - 0.02}px)`;
+const OFF_PHONE = `(min-width: ${base.breakpoints.S})`;
 const GAP_SHARE = BOARD.column / BAND_FULL;
 const LOCKUP_SHARE = BOARD.lockup / BAND_FULL;
 const ROW_SHARE = BOARD.row / BAND_FULL;
@@ -201,8 +242,10 @@ const BAND_CHROME = 90;
  * picture still has a little air at the edges of the screen. */
 const WIDEST_ON_SCREEN = 92;
 
-/* How many vw the band may be before the widest picture stops fitting. */
-const capVw = (maxRatio) => WIDEST_ON_SCREEN / (PICTURE.crosser * maxRatio);
+/* How many vw the band may be before the widest picture stops fitting.
+   Taken against whichever share table is in force: a phone's pictures are
+   the taller of the two, so its cap is the tighter one. */
+const capVw = (maxRatio, share) => WIDEST_ON_SCREEN / (share.crosser * maxRatio);
 
 /* The width cap sits OUTSIDE the clamp, not inside it, and that is the whole
    point of the shape of this expression.
@@ -217,10 +260,19 @@ const capVw = (maxRatio) => WIDEST_ON_SCREEN / (PICTURE.crosser * maxRatio);
  * cap always wins, and a narrow screen gets a genuinely smaller row rather
  * than a cropped one. */
 const bandHeight = (maxRatio) => {
-  const cap = capVw(maxRatio).toFixed(3);
+  const cap = capVw(maxRatio, PICTURE).toFixed(3);
+  const bare = capVw(maxRatio, PICTURE_BARE).toFixed(3);
   return `
     --band: min(clamp(${BAND_MIN}px, calc(100vh - ${BAND_CHROME}px), ${BAND_MAX}px), ${cap}vw);
     --band: min(clamp(${BAND_MIN}px, calc(100svh - ${BAND_CHROME}px), ${BAND_MAX}px), ${cap}vw);
+
+    /* A phone's crosser is 560 of the band rather than 536, so the same
+       picture is wider there and the band has to give way sooner. Without
+       this the widest 5:4 would stand at 96% of the screen instead of 92. */
+    @media ${ON_PHONE} {
+      --band: min(clamp(${BAND_MIN}px, calc(100vh - ${BAND_CHROME}px), ${BAND_MAX}px), ${bare}vw);
+      --band: min(clamp(${BAND_MIN}px, calc(100svh - ${BAND_CHROME}px), ${BAND_MAX}px), ${bare}vw);
+    }
   `;
 };
 
@@ -237,10 +289,17 @@ const PLACEMENT = ['pair', 'pair', 'crosser'];
 /* How wide a picture stands, as a fraction of the band: its own ratio times
    however tall its slot is. There is no clamp and no cell to clamp to - the
    width is whatever the shape asks for. */
-const widthOf = (image, kind) => {
+const widthOf = (image, kind, share) => {
   const ratio = image.width && image.height ? image.width / image.height : 1;
-  return PICTURE[kind] * ratio;
+  return share[kind] * ratio;
 };
+
+/* One lap, in band-units: every column at its own width, plus one gap each.
+   A column is as wide as the widest picture in it, which for a pair is
+   whichever of its two is wider. Takes the width key, because the row has
+   two lengths now - with labels and without. */
+const lapOf = (cells, key) =>
+  cells.reduce((total, cell) => total + Math.max(...cell.slots.map((s) => s[key])) + GAP_SHARE, 0);
 
 const band = (n) => `calc(var(--band) * ${n.toFixed(5)})`;
 
@@ -308,8 +367,8 @@ const reachedAt = (bandPx, cap) => {
    band is now what both axes are pushing on. */
 const LADDER_FROM = 200;
 
-const durationLadder = (lapUnits, maxRatio) => {
-  const cap = capVw(maxRatio);
+const durationLadder = (lapUnits, maxRatio, share) => {
+  const cap = capVw(maxRatio, share);
   let last = durationAt(LADDER_FROM, lapUnits);
   const steps = [`animation-duration: ${last}s;`];
   for (let b = LADDER_FROM; b <= BAND_MAX; b += 1) {
@@ -347,7 +406,18 @@ const Track = styled.div`
   animation-name: ${slide};
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-  ${(props) => durationLadder(props.$lap, props.$maxRatio)}
+  /* Two ladders, because a phone's row is a different length: its pictures
+     are the whole lockup rather than the lockup less a label, so every
+     column is 7.5% wider and a lap is 7.5% longer. Running the one ladder on
+     both would hold the duration and let the speed drift up with the
+     distance - 77px/s on a phone against 72 everywhere else. The queries do
+     not overlap, so exactly one of these applies at any width. */
+  @media ${OFF_PHONE} {
+    ${(props) => durationLadder(props.$lap, props.$maxRatio, PICTURE)}
+  }
+  @media ${ON_PHONE} {
+    ${(props) => durationLadder(props.$lapBare, props.$maxRatio, PICTURE_BARE)}
+  }
 
   /* A row that never stops is a real problem for some people - it pulls the
      eye off whatever they are reading, and for a few it is enough to cause
@@ -415,6 +485,11 @@ const Group = styled.div`
      there, and it is one object because this gap is smaller than anything
      around it. */
   gap: ${(props) => props.theme.layout.gap.tight};
+
+  /* Wider on a phone, by exactly the height the label is not taking. */
+  @media ${ON_PHONE} {
+    width: ${(props) => band(props.$widthBare)};
+  }
 `;
 
 /* The box, and it is the picture's own shape - one height for its kind, and
@@ -426,6 +501,12 @@ const Slot = styled.div`
   /* A flex child will shrink below its stated height to make room for the
      caption; this is the box holding the size it was given. */
   flex: 0 0 auto;
+
+  /* No caption to make room for, so the picture is the whole lockup and the
+     two lines across the band are drawn by the pictures themselves. */
+  @media ${ON_PHONE} {
+    height: ${(props) => band(PICTURE_BARE[props.$kind])};
+  }
 `;
 
 /* The wall's label, reused whole: Geist Regular at 10, set solid, tracked
@@ -445,6 +526,21 @@ const Caption = styled.div`
   letter-spacing: 0.5px;
   text-align: left;
   color: #000000;
+
+  /* Taken out of the layout but left in the page. display:none would be
+     the obvious way and it takes the words out of the accessibility tree
+     with them - and these are the only words in the row, since every picture
+     carries alt="" as decoration. A screen reader on a phone would be handed
+     a band of nothing at all. Clipped to a pixel instead: no height, no
+     width, out of the flex flow, still read aloud. */
+  @media ${ON_PHONE} {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 `;
 
 const Title = styled.div`
@@ -514,15 +610,32 @@ export const BlockArchiveStrip = ({ images = archive }) => {
         out.push({
           crosser: false,
           slots: [
-            { image: order[i], kind: 'pair', width: widthOf(order[i], 'pair') },
-            { image: order[i + 1], kind: 'pair', width: widthOf(order[i + 1], 'pair') },
+            {
+              image: order[i],
+              kind: 'pair',
+              width: widthOf(order[i], 'pair', PICTURE),
+              widthBare: widthOf(order[i], 'pair', PICTURE_BARE),
+            },
+            {
+              image: order[i + 1],
+              kind: 'pair',
+              width: widthOf(order[i + 1], 'pair', PICTURE),
+              widthBare: widthOf(order[i + 1], 'pair', PICTURE_BARE),
+            },
           ],
         });
         i += 2;
       } else {
         out.push({
           crosser: true,
-          slots: [{ image: order[i], kind: 'crosser', width: widthOf(order[i], 'crosser') }],
+          slots: [
+            {
+              image: order[i],
+              kind: 'crosser',
+              width: widthOf(order[i], 'crosser', PICTURE),
+              widthBare: widthOf(order[i], 'crosser', PICTURE_BARE),
+            },
+          ],
         });
         i += 1;
       }
@@ -533,14 +646,12 @@ export const BlockArchiveStrip = ({ images = archive }) => {
   /* One lap, in band-units: every column at its own width, plus one gap each.
      A column is as wide as the widest picture in it, which for a pair is
      whichever of its two is wider. */
-  const lap = useMemo(
-    () =>
-      cells.reduce(
-        (total, cell) => total + Math.max(...cell.slots.map((s) => s.width)) + GAP_SHARE,
-        0
-      ),
-    [cells]
-  );
+  const lap = useMemo(() => lapOf(cells, 'width'), [cells]);
+
+  /* The same row with the labels off: every column as wide as its picture is
+     tall times its ratio, and the picture is the whole lockup. Longer, so it
+     needs its own duration or the phone would run fast. */
+  const lapBare = useMemo(() => lapOf(cells, 'widthBare'), [cells]);
 
   /* The widest shape in the folder, which is what decides how far the band
      can grow before the row stops fitting across a narrow screen. */
@@ -563,7 +674,7 @@ export const BlockArchiveStrip = ({ images = archive }) => {
       <Cell key={`cell-${index}${keySuffix}`} aria-hidden={hidden}>
         {cell.slots.map((slot) => (
           <Half key={slot.image.src} $crosser={cell.crosser}>
-            <Group $width={slot.width} $crosser={cell.crosser}>
+            <Group $width={slot.width} $widthBare={slot.widthBare} $crosser={cell.crosser}>
               {/* Always rendered, with or without words in it. The lockup is
                   a fixed height and the label is 24 of it, so a piece with
                   no row in archive.csv has to hold that space or its picture
@@ -594,7 +705,7 @@ export const BlockArchiveStrip = ({ images = archive }) => {
      the same pictures again. */
   return (
     <Frame>
-      <Track $lap={lap} $maxRatio={maxRatio}>
+      <Track $lap={lap} $lapBare={lapBare} $maxRatio={maxRatio}>
         {run('', undefined)}
         {run('-again', 'true')}
       </Track>
