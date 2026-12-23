@@ -128,6 +128,7 @@ function Home() {
                 img={project.thumbnail}
                 imgHover={project.thumbnailHover}
                 imgPoster={project.thumbnailPoster}
+                imgSmall={project.thumbnailSmall}
                 to={project.route}
                 title={project.title}
                 name={project.name}
