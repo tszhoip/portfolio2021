@@ -113,6 +113,9 @@ const notify = (stage, { name, email }, text) => {
   }).catch(() => {});
 };
 
+/* A finger rather than a mouse, so typing brings up a keyboard on the screen. */
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
+
 const EMPTY = { name: '', email: '', message: '' };
 
 const Panel = styled.section`
@@ -153,6 +156,21 @@ const Panel = styled.section`
   @media (max-width: ${(props) => props.theme.breakpoints.S}) {
     width: 100%;
     border-left: 0;
+  }
+
+  /* More of the same grey below the foot. The phone's keyboard and the bar on
+     top of it are see-through, and the page would show behind them. */
+  @media (pointer: coarse) {
+    &::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      height: 100vh;
+      background-color: inherit;
+      pointer-events: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -280,6 +298,11 @@ const Form = styled.form`
     font: inherit;
     letter-spacing: inherit;
     color: inherit;
+
+    /* An iPhone zooms the whole page into any field set smaller than 16. */
+    @media (pointer: coarse) {
+      font-size: 16px;
+    }
   }
 
   ::placeholder {
@@ -340,6 +363,7 @@ export const HiChat = () => {
   };
 
   const close = () => {
+    fieldRef.current?.blur();
     setOpen(false);
     if (openerRef.current?.focus) openerRef.current.focus({ preventScroll: true });
   };
@@ -433,9 +457,48 @@ export const HiChat = () => {
     if (open && logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [open, lines, typing]);
 
+  /* Not on a phone: there it would throw the keyboard over the greeting before
+     anybody has read it. A tap on the field brings it up. */
   useEffect(() => {
-    if (open) (fieldRef.current || panelRef.current)?.focus({ preventScroll: true });
+    if (open && !isTouch()) (fieldRef.current || panelRef.current)?.focus({ preventScroll: true });
   }, [open, step]);
+
+  /* A phone's keyboard covers the page without making it any shorter, and the
+     phone then slides the page up to show the field, taking Close with it.
+     visualViewport is the part that can really be seen, so while the keyboard
+     is up the chat fills exactly that, over the menu. The page behind is held
+     still meanwhile, or it scrolls away under the chat. */
+  useEffect(() => {
+    const view = window.visualViewport;
+    const panel = panelRef.current;
+    if (!open || !view || !panel || !isTouch()) return undefined;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = 'hidden';
+
+    const fit = () => {
+      const keyboard = view.scale < 1.05 && root.clientHeight - view.height > 120;
+      panel.style.top = keyboard ? `${view.offsetTop}px` : '';
+      panel.style.bottom = keyboard ? 'auto' : '';
+      panel.style.height = keyboard ? `${view.height}px` : '';
+    };
+    /* The last message stays in sight when the room changes. */
+    const resized = () => {
+      fit();
+      if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+    };
+    resized();
+    view.addEventListener('resize', resized);
+    view.addEventListener('scroll', fit);
+    return () => {
+      view.removeEventListener('resize', resized);
+      view.removeEventListener('scroll', fit);
+      root.style.overflow = before;
+      panel.style.top = '';
+      panel.style.bottom = '';
+      panel.style.height = '';
+    };
+  }, [open]);
 
   const send = async ({ name, email, message }) => {
     const copy = talkRef.current
@@ -579,9 +642,12 @@ export const HiChat = () => {
               placeholder="Write a message"
               aria-label="Write a message"
               maxLength={LIMIT}
+              autoComplete="off"
+              enterKeyHint="send"
               data-gramm="false"
             />
-            <Text type="submit" disabled={!typed.trim() || typing}>Send</Text>
+            {/* Pressing Send leaves the cursor in the field, so the keyboard stays. */}
+            <Text type="submit" disabled={!typed.trim() || typing} onMouseDown={(event) => event.preventDefault()}>Send</Text>
           </Form>
         )}
       </Panel>

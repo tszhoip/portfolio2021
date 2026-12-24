@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { openHiChat } from './HiChat';
@@ -110,6 +110,14 @@ const LINK_GAP_1280 = 'max(8px, calc(2.975vw - 23.8px))';
    mark takes the other 8 itself rather than the bar moving off its drawn
    padding to suit one item. */
 const MARK_INSET_S = '8px';
+
+/* The mark turns to chrome, spins once round, then goes back to ink. The
+   first showing comes just after the site opens, so a short visit sees it,
+   and the clock runs from there: one every 30 seconds. */
+const CHROME_FILE = '/images/logo-chrome-spin.mp4';
+const CHROME_FIRST = 2000;
+const CHROME_EVERY = 30000;
+const CHROME_FADE = 0.4; /* seconds, at each end of the 11.4 second film */
 
 /* A page with no hero has the bar covering whatever it starts with, and the
    bar is fixed, so the spacer gives that height back. It collapses to nothing
@@ -248,6 +256,86 @@ const Mark = styled.img`
   filter: invert(1);
 `;
 
+/* Holds the film on the drawn mark. */
+const MarkStack = styled.div`
+  position: relative;
+  width: fit-content;
+`;
+
+/* The film is wider and taller than the mark, because a letter swinging
+   toward you stands above and below the line. At rest the letters are 1583x565
+   of its 1664x742, 41 in and 98 down, and these percentages lay them exactly
+   over the drawn ones. It is on white, so it covers the mark
+   while it shows, and clicks go through it. The brightness lifts the film's
+   white from 253 to the bar's 255, or its box would show. */
+const ChromeFilm = styled.video`
+  position: absolute;
+  left: -2.59%;
+  top: -17.35%;
+  width: 105.12%;
+  height: 131.33%;
+  max-width: none;
+  object-fit: fill;
+  pointer-events: none;
+  filter: brightness(1.02);
+  opacity: ${(props) => (props.$on ? 1 : 0)};
+  transition: opacity ${CHROME_FADE}s ease;
+`;
+
+const ChromeMark = ({ onClick }) => {
+  const filmRef = useRef(null);
+  const [on, setOn] = useState(false);
+
+  useEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const show = () => {
+      const film = filmRef.current;
+      if (!film || still.matches || document.hidden) return;
+      film.currentTime = 0;
+      // A phone on low power refuses to play. The drawn mark simply stays.
+      const started = film.play();
+      if (started) started.then(() => setOn(true)).catch(() => setOn(false));
+    };
+    let every;
+    const first = window.setTimeout(() => {
+      show();
+      every = window.setInterval(show, CHROME_EVERY);
+    }, CHROME_FIRST);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(every);
+    };
+  }, []);
+
+  /* Starts back to ink before the last frame, so it never stops on one. */
+  const onTimeUpdate = (event) => {
+    const { currentTime, duration } = event.currentTarget;
+    if (duration && currentTime > duration - CHROME_FADE - 0.25) setOn(false);
+  };
+
+  return (
+    <MarkStack>
+      <Mark
+        src="/images/logo-mhzdesignoffice.svg"
+        alt="MHZ Design Office"
+        onClick={onClick}
+      />
+      <ChromeFilm
+        ref={filmRef}
+        src={CHROME_FILE}
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        tabIndex={-1}
+        $on={on}
+        onTimeUpdate={onTimeUpdate}
+        onEnded={() => setOn(false)}
+      />
+    </MarkStack>
+  );
+};
+
 const Link = styled.button`
   appearance: none;
   background: none;
@@ -293,11 +381,7 @@ export const BlockMenuBar = () => {
     <>
       <Bar ref={barRef}>
         <MarkCell>
-          <Mark
-            src="/images/logo-mhzdesignoffice.svg"
-            alt="MHZ Design Office"
-            onClick={() => navigate('/')}
-          />
+          <ChromeMark onClick={() => navigate('/')} />
         </MarkCell>
 
         <AddressCell>
