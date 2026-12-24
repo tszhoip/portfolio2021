@@ -8,16 +8,16 @@
  * 10 images.
  */
 const archive = [
-  { src: '/images/archive/1.jpg', width: 1000, height: 800, title: 'Archive One', subtitle: 'Art Direction' },
-  { src: '/images/archive/2.jpg', width: 800, height: 800, title: 'Archive Two', subtitle: 'Brand Identity' },
-  { src: '/images/archive/3.jpg', width: 1000, height: 800, title: 'Archive Three', subtitle: 'Packaging' },
-  { src: '/images/archive/4.jpg', width: 1000, height: 800, title: 'Archive Four', subtitle: 'Art Direction' },
-  { src: '/images/archive/5.jpg', width: 800, height: 800, title: 'Archive Five', subtitle: 'Editorial Design' },
-  { src: '/images/archive/6.jpg', width: 800, height: 1000, title: 'Archive Six', subtitle: 'Photography' },
-  { src: '/images/archive/7.jpg', width: 1000, height: 800, title: 'Archive Seven', subtitle: 'Motion' },
-  { src: '/images/archive/8.jpg', width: 800, height: 1000, title: 'Archive Eight', subtitle: 'Visual Identity' },
-  { src: '/images/archive/9.jpg', width: 1000, height: 800, title: 'Archive Nine', subtitle: 'Art Direction' },
-  { src: '/images/archive/10.jpg', width: 800, height: 1000, title: 'Archive Ten', subtitle: 'Exhibition Design' },
+  { src: '/images/archive/1.jpg', width: 1000, height: 800, title: 'Nike', subtitle: 'Art Direction' },
+  { src: '/images/archive/2.jpg', width: 800, height: 800, title: 'Nikki LaRose', subtitle: 'Brand Identity' },
+  { src: '/images/archive/3.jpg', width: 1000, height: 800, title: 'Botanical Club', subtitle: 'Merchandise' },
+  { src: '/images/archive/4.jpg', width: 1000, height: 800, title: 'Nike', subtitle: 'Art Direction' },
+  { src: '/images/archive/5.jpg', width: 800, height: 800, title: 'Canoo', subtitle: 'Editorial Design' },
+  { src: '/images/archive/6.jpg', width: 800, height: 1000, title: 'Salt Inc', subtitle: 'Photography' },
+  { src: '/images/archive/7.jpg', width: 1000, height: 800, title: 'Nike', subtitle: 'Campaign' },
+  { src: '/images/archive/8.jpg', width: 800, height: 1000, title: 'Botanical Club', subtitle: 'Visual Identity' },
+  { src: '/images/archive/9.jpg', width: 1000, height: 800, title: 'Canoo', subtitle: 'UI Design' },
+  { src: '/images/archive/10.jpg', width: 800, height: 1000, title: 'Nikki LaRose', subtitle: 'Packaging' },
 ];
 
 export default archive;

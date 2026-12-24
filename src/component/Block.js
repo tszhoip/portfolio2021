@@ -115,6 +115,24 @@ const Label = styled.div`
     letter-spacing: 0.5px;
     color: ${LABEL_INK};
     transition: opacity 0.2s ease;
+
+    /* Name and kind on one line, with a dot between them, the same setting
+       the archive strip uses: at 10px a stacked pair reads as two weak lines
+       rather than one label.
+
+       Only once there is room for it. Below S the wall goes two cards across
+       at about 177 wide, and the longest of these labels - STORYTELLER, with
+       both of its disciplines - wants 224. The archive strip can let a long
+       caption run past its lockup because what it runs into is a column gap
+       wide enough to swallow it; here the gutter is a few pixels and the
+       overrun would land on the next card. So the phone keeps the stack,
+       which is what it has always had and has room for. */
+    @media (min-width: ${(props) => props.theme.breakpoints.S}) {
+        display: flex;
+        align-items: baseline;
+        gap: 0.45em;
+        white-space: nowrap;
+    }
 `
 
 const Name = styled.div`
@@ -122,10 +140,23 @@ const Name = styled.div`
 `
 
 const Kind = styled.div`
-    /* Held open even when there is nothing to put in it. Two of the projects
-       carry no second line yet, and without this their cards would stand a
-       line taller than the rest and break the row. */
+    /* The dot belongs to the kind rather than sitting between the two as its
+       own element, so a project with no kind yet shows a bare name and not a
+       name trailing a dot into nothing. Two of the projects carry no kind,
+       and on the phone's two lines the min-height is still what stops their
+       cards standing a line shorter than the rest and breaking the row; on
+       one line the name holds the line open on its own. */
+    /* Still held open on the phone, where the two lines remain. */
     min-height: ${LABEL_SIZE};
+
+    @media (min-width: ${(props) => props.theme.breakpoints.S}) {
+        min-height: 0;
+
+        &:not(:empty)::before {
+            content: '·';
+            margin-right: 0.45em;
+        }
+    }
 `
 
 /* The picture is the shape, not the card: the card is as tall as the label

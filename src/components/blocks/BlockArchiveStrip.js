@@ -125,11 +125,15 @@ const BOARD = {
   column: 122 * LOOSER,
 };
 
-/* Two label lines set solid, and the step down to the picture. 10 and 10 is
-   the 20 the wall's cards measure; the 4 is gap.tight, the same token the
-   wall uses between a card's words and its frame. Taken off the lockup to
-   leave the picture. */
-const CAPTION = 24;
+/* One label line, and the step down to the picture. 10 is the line set
+   solid; the 4 is gap.tight, the same token the wall uses between a card's
+   words and its frame. Taken off the lockup to leave the picture.
+
+   It was 24 while the name and the discipline were stacked. At 10px that
+   read as two weak lines rather than one label, so they now sit on one -
+   and the 10 the second line was using goes back to the picture, since the
+   lockup is a fixed height and the picture is whatever the label leaves. */
+const CAPTION = 14;
 
 /* The band: two lockups and the air between them. */
 const BAND_FULL = BOARD.lockup * 2 + BOARD.row;
@@ -527,6 +531,19 @@ const Caption = styled.div`
   text-align: left;
   color: #000000;
 
+  /* Name and discipline on one line, with a dot between them.
+     nowrap because the caption is a fixed 10px while the lockup's width
+     scales with the band: on a short window the longest name would wrap,
+     the label would become two lines again, and the lockup - the height
+     every other measure here is taken from - would change under it. Letting
+     it run past its lockup instead costs nothing, because what it runs into
+     is the column gap, which is 96px at its narrowest against about 16px of
+     overrun at the very worst. */
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  white-space: nowrap;
+
   /* Taken out of the layout but left in the page. display:none would be
      the obvious way and it takes the words out of the accessibility tree
      with them - and these are the only words in the row, since every picture
@@ -547,11 +564,16 @@ const Title = styled.div`
   text-transform: uppercase;
 `;
 
-/* Held open even when there is nothing in it, so a piece with no second line
-   does not sit a line shorter than its neighbours and knock the row about.
-   The same reason the wall's cards do it. */
+/* The dot belongs to the subtitle rather than sitting between the two as its
+   own element, so a piece with no row in archive.csv shows a bare name and
+   not a name trailing a dot into nothing. :empty does the asking - an
+   absent subtitle renders an empty div, which is exactly what it matches.
+   No min-height is needed now: the title holds the line open on its own. */
 const Subtitle = styled.div`
-  min-height: 10px;
+  &:not(:empty)::before {
+    content: '·';
+    margin-right: 0.45em;
+  }
 `;
 
 const Shot = styled.img`
@@ -676,9 +698,9 @@ export const BlockArchiveStrip = ({ images = archive }) => {
           <Half key={slot.image.src} $crosser={cell.crosser}>
             <Group $width={slot.width} $widthBare={slot.widthBare} $crosser={cell.crosser}>
               {/* Always rendered, with or without words in it. The lockup is
-                  a fixed height and the label is 24 of it, so a piece with
+                  a fixed height and the label is 14 of it, so a piece with
                   no row in archive.csv has to hold that space or its picture
-                  would start 24 higher than everything on its line and the
+                  would start 14 higher than everything on its line and the
                   row would lose the line it hangs from. */}
               <Caption>
                 <Title>{slot.image.title}</Title>

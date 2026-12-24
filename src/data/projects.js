@@ -122,7 +122,15 @@ export const projects = [
     name: 'Lululemon',
     kind: 'Brand Identity, Art Direction',
     thumbnail: '/images/lululemon-brand/thumb.jpg',
-    thumbnailHover: '/images/lululemon-brand/thumb-hover.jpg',
+    /* Upright, so the whole wordmark fits - the same reason Storyteller has
+       one. thumb-hover.jpg is the wide original, and MADE TO FEEL runs edge
+       to edge in it, so a portrait card cropped the M and the L off it. No
+       crop of that file could have fixed that; this is the same artwork on a
+       taller canvas, extended in the field's own red - #ff2c3b, flat to all
+       four edges, so there is no seam. At 4/5 it is the card exactly and
+       nothing is lost; at 1/1 and 5/4 the card eats the padding and lands
+       back on roughly the original framing. */
+    thumbnailHover: '/images/lululemon-brand/thumb-tall.jpg',
     hasContent: true,
     route: '/work/lululemon-brand'
   },
