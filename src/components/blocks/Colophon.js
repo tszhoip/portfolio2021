@@ -107,15 +107,6 @@ const Headline = styled.h2`
   line-height: ${HEAD_LEADING};
 `;
 
-/* Set in the same face and size as the menu's own Hi, and sitting on the
-   headline's first line rather than on the top of the field, so the two read
-   as one line across the head of the footer. */
-const HiCell = styled.div`
-  grid-row: 1;
-  grid-column: -2 / -1;
-  justify-self: end;
-`;
-
 const Small = styled.div`
   font-family: ${(props) => props.theme.layout.uiStack};
   font-weight: ${(props) => props.theme.layout.uiRegular};
@@ -197,26 +188,6 @@ const Mail = styled.a`
   }
 `;
 
-const HiLink = styled.button`
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  color: inherit;
-  font-family: ${(props) => props.theme.layout.uiStack};
-  font-weight: ${(props) => props.theme.layout.uiLight};
-  font-size: ${HEAD_SIZE};
-  line-height: ${HEAD_LEADING};
-  white-space: nowrap;
-  transition: opacity 0.2s ease;
-
-  &:hover {
-    opacity: 0.6;
-  }
-`;
-
 /* The published address, which is not where the contact form goes - that one
    is set server-side in api/send-email.js and is deliberately not taken from
    anything the page says. Changing this changes what the footer advertises,
@@ -245,10 +216,6 @@ export const Colophon = () => {
           <br />
           Let&rsquo;s talk.
         </Headline>
-
-        <HiCell>
-          <HiLink onClick={() => navigate('/contact')}>Hi &rarr;</HiLink>
-        </HiCell>
 
         <Row2>
           <Caps>mhzdesignoffice</Caps>

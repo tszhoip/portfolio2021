@@ -362,7 +362,7 @@ export const BlockFooter = () => {
 
 
 export const BlockThumb = (props) => {
-  const { width, imgHover, imgPoster, imgSmall, title, name, kind, ratio, locked, ...restProps } = props;
+  const { width, imgHover, imgPoster, title, name, kind, ratio, locked, ...restProps } = props;
 
   /* One frame, always the better one.
   
@@ -427,16 +427,7 @@ export const BlockThumb = (props) => {
         </Label>
 
         <Frame $ratio={ratio}>
-          {/* A picture that would lose its sides in the squarer frames a phone
-              and a tablet use can bring another for them. */}
-          {imgSmall && !isFilm ? (
-            <picture>
-              <source media={`(max-width: ${parseInt(base.breakpoints.L, 10) - 0.02}px)`} srcSet={imgSmall} />
-              <Shot {...media} />
-            </picture>
-          ) : (
-            <Shot {...media} />
-          )}
+          <Shot {...media} />
         </Frame>
       </ThumbLink>
     </ThemeProvider>
