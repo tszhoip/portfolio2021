@@ -66,7 +66,7 @@ function Privacy() {
           Children’s Privacy
         </Type>
         <Type size="S" muted mb>
-          <Span color="#a5a5a5" paddingRight="16px">03</Span>This website does not knowingly target or collect personal information from children. As a parent/guardian, please contact us if you believe your child is participating in an activity involving personal information on our website, and you have no received a notification or request for consent. We do not use your supplied contact details for marketing or promotional purposes.
+          <Span color="#a5a5a5" paddingRight="16px">03</Span>This website does not knowingly target or collect personal information from children. As a parent/guardian, please contact us if you believe your child is participating in an activity involving personal information on our website, and you have not received a notification or request for consent. We do not use your supplied contact details for marketing or promotional purposes.
         </Type>
 
         <Type as="h2" size="M" weight="bold" muted mb>

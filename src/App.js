@@ -4,7 +4,6 @@ import './style/app.css';
 import Home from './pages/Home';
 import Work from './pages/Work';
 import About from './pages/About';
-import Figs from './pages/Figs';
 import Nike from './pages/Nike';
 import Shopify from './pages/Shopify'
 import CanooB from './pages/CanooB';
@@ -23,21 +22,17 @@ import Project9 from './pages/work/Project9';
 import Logo from './pages/Logo';
 import Inno from './pages/inno';
 import Snap from './pages/Snap';
-import Joy from './pages/Joy';
-import Shop from './pages/Shop';
-import License from './pages/License';
-import Privacy from './pages/Privacy';
 import Library from './pages/Library';
 import DesignSystem from './pages/DesignSystem';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
-import { Airpro } from './pages/f-airpro';
 import ClientAccess from './pages/ClientAccess';
 
-import { Routes, BrowserRouter as Router, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, BrowserRouter as Router, Route, Navigate } from 'react-router-dom';
 import { Container } from './component/Core';
 
 import PageWrapper from './pages/PageWrapper';
+import { useSoftLocation } from './components/layout/useSoftLocation';
 import { BlockFooter } from './component/Block';
 
 
@@ -48,17 +43,16 @@ import { BlockFooter } from './component/Block';
 
    It lives out here rather than inside each page because it is global; this
    wrapper is what lets one route opt out without the other thirty opting in. */
-const SiteFooter = () => {
-  const { pathname } = useLocation();
+const SiteFooter = ({ pathname }) => {
   if (pathname.toLowerCase().startsWith('/client')) return null;
   return <BlockFooter />;
 };
 
-function App() {
+const Pages = () => {
+  const location = useSoftLocation();
   return (
-    <Router>
-      <Container width={[1, 1, 1, 1]} display="flex" flexDirection="column" justifyContent="center" alignItems="center">
-        <Routes>
+      <>
+        <Routes location={location}>
           <Route path="/" element={<PageWrapper component={<Home />} />} />
           {/* No PageWrapper: a client sent a link to their own deck gets the
               deck, not the portfolio's navigation. The gate that actually
@@ -66,9 +60,16 @@ function App() {
           <Route path="/client/:client" element={<ClientAccess />} />
           <Route path="/work" element={<PageWrapper component={<Work />} />}/>
           <Route path="/About" element={<PageWrapper component={<About />} />}/>
-          <Route path="/Shop" element={<PageWrapper component={<Shop />} />} />
-          <Route path="/f-airpro" element={<PageWrapper component={<Airpro />} />} />
-          <Route path="/figs" element={<PageWrapper component={<Figs />} />} />
+          {/* Closed for now, so an old link lands on the home page. To reopen:
+              import pages/Shop and put it back here, and add the link in
+              components/blocks/BlockMenuBar.js. */}
+          <Route path="/Shop" element={<Navigate to="/" replace />} />
+          {/* A product page, so it is closed along with the shop. */}
+          <Route path="/f-airpro" element={<Navigate to="/" replace />} />
+          {/* These two never had their own pictures, only a stand-in logo. The
+              page files are kept for when there is work to show. */}
+          <Route path="/figs" element={<Navigate to="/work" replace />} />
+          <Route path="/joy" element={<Navigate to="/work" replace />} />
           <Route path="/shopify" element={<PageWrapper component={<Shopify />} />} />
           <Route path="/nike" element={<PageWrapper component={<Nike />} />} />
           <Route path="/Inno" element={<PageWrapper component={<Inno />} />} />
@@ -79,7 +80,6 @@ function App() {
           <Route path="/CanooP" element={<PageWrapper component={<CanooP/>} />} />
           <Route path="/snap" element={<PageWrapper component={<Snap/>} />} />
           <Route path="/archive" element={<PageWrapper component={<Snap/>} />} />
-          <Route path="/joy" element={<PageWrapper component={<Joy/>} />} />
           <Route path="/work/canoo-brand" element={<PageWrapper component={<Project1/>} />} />
           <Route path="/work/canoo-system" element={<PageWrapper component={<Project2/>} />} />
           {/* the old numbered URL is live and may be linked, so it redirects
@@ -96,14 +96,24 @@ function App() {
           <Route path="/work/lululemon-brand" element={<PageWrapper component={<Project7/>} />} />
           <Route path="/work/lululemon-run-id" element={<PageWrapper component={<Project8/>} />} />
           <Route path="/work/persona-robotics" element={<PageWrapper component={<Project9/>} />} />
-          <Route path="/license" element={<PageWrapper component={<License/>} />} />
-          <Route path="/Privacy" element={<PageWrapper component={<Privacy/>} />} />
+          {/* The old pages carried another company's terms. One set now, ours. */}
+          <Route path="/license" element={<Navigate to="/terms#license" replace />} />
+          <Route path="/Privacy" element={<Navigate to="/terms#privacy" replace />} />
           <Route path="/terms" element={<PageWrapper component={<Terms/>} />} />
           <Route path="/contact" element={<PageWrapper component={<Contact/>} />} />
           <Route path="/library" element={<PageWrapper component={<Library/>} />} />
           <Route path="/system" element={<PageWrapper component={<DesignSystem/>} />} />
         </Routes>
-        <SiteFooter />
+        <SiteFooter pathname={location.pathname} />
+      </>
+  );
+};
+
+function App() {
+  return (
+    <Router>
+      <Container width={[1, 1, 1, 1]} display="flex" flexDirection="column" justifyContent="center" alignItems="center">
+        <Pages />
       </Container>
     </Router>
   );

@@ -8,25 +8,22 @@ import { useNavigate } from 'react-router-dom';
  * Drawn at the same three widths as the menu, on the same field, so the two
  * ends of the page sit on one grid:
  *
- *            columns   gutter   headline   address   inquiry / links / sign-off
- *     380       4        16      cols 1-3    col 1    col 1
- *     775       6        16      cols 1-3    col 1    col 4
- *     1280     12        16      cols 1-3    col 3    col 3
+ *            columns   gutter   headline   everything under it
+ *     380       4        16      cols 1-3    col 1
+ *     775       6        16      cols 1-3    col 1
+ *     1280     12        16      cols 1-3    col 1
  *
  * One thing to know before changing it: at 380 the footer's gutter is 16 while
  * the MENU's is 8. That is not a slip - both are drawn that way on the same
  * board. The menu is a 64px strip where 8 buys a column; the footer is a block
  * of small type where 8 would run the lines together.
  *
- * THE COLUMN THAT SPLITS
+ * ONE LEFT EDGE
  *
  * Everything below the headline is one stack - address, inquiry, links,
- * sign-off - and every width places it on the same four rows, so the four
- * blocks never move vertically. Only their column changes. At 775 the address
- * alone steps out to column 1 and the rest stay at column 4, which is why it
- * reads as two columns there and one everywhere else. The rows are explicit
- * for exactly that reason: the address has to leave its neighbours without
- * taking its row with it.
+ * sign-off - on the headline's own left edge, at every width. The boards had
+ * it step in to column 3 on a wide screen and split in two at 775; it was
+ * brought back to the edge by choice.
  *
  * THE RHYTHM
  *
@@ -49,15 +46,6 @@ const SMALL_TRACKING = '0.5px';
    gap scale rather than one. Written as its own number because 48 is what
    the board measures, not because two tokens happen to add up to it. */
 const HEAD_CLEARANCE = '32px';
-
-/* Where each block sits, by band. Kept in one place because the only thing
-   that changes across the three widths is this table - every size, gap and
-   row below is the same at 380 as at 2000. */
-const COL = {
-  base: { head: '1 / span 3', hi: '-2 / -1', address: '1', contact: '1' },
-  M: { head: '1 / span 3', hi: '-2 / -1', address: '1', contact: '4' },
-  L: { head: '1 / span 3', hi: '-2 / -1', address: '3', contact: '3' },
-};
 
 /* The bands, named for the width each drawing covers rather than for the
    token that opens it - breakpoints.S is 600, which is where the 775 drawing
@@ -112,19 +100,11 @@ const Field = styled.div`
 const Headline = styled.h2`
   margin: 0;
   grid-row: 1;
-  grid-column: ${COL.base.head};
+  grid-column: 1 / span 3;
   font-family: ${(props) => props.theme.layout.uiStack};
   font-weight: ${(props) => props.theme.layout.uiLight};
   font-size: ${HEAD_SIZE};
   line-height: ${HEAD_LEADING};
-
-  @media (min-width: ${FROM_775}) {
-    grid-column: ${COL.M.head};
-  }
-
-  @media (min-width: ${FROM_1280}) {
-    grid-column: ${COL.L.head};
-  }
 `;
 
 /* Set in the same face and size as the menu's own Hi, and sitting on the
@@ -132,7 +112,7 @@ const Headline = styled.h2`
    as one line across the head of the footer. */
 const HiCell = styled.div`
   grid-row: 1;
-  grid-column: ${COL.base.hi};
+  grid-column: -2 / -1;
   justify-self: end;
 `;
 
@@ -144,33 +124,16 @@ const Small = styled.div`
   letter-spacing: ${SMALL_TRACKING};
 `;
 
-/* The four stack blocks. Each owns a row at every width, so the stack keeps
-   its vertical rhythm when the address steps into another column at 775. */
-const Row2 = styled(Small)`
+/* The four stack blocks, a row each. They run the width of the field: the
+   lines are longer than a column, and nothing sits beside them. */
+const StackCell = styled(Small)`
+  grid-column: 1 / -1;
+`;
+
+const Row2 = styled(StackCell)`
   grid-row: 2;
   /* With the 16 row-gap this makes the 48 the board puts under the headline. */
   margin-top: ${HEAD_CLEARANCE};
-  grid-column: ${COL.base.address};
-
-  @media (min-width: ${FROM_775}) {
-    grid-column: ${COL.M.address};
-  }
-
-  @media (min-width: ${FROM_1280}) {
-    grid-column: ${COL.L.address};
-  }
-`;
-
-const StackCell = styled(Small)`
-  grid-column: ${COL.base.contact};
-
-  @media (min-width: ${FROM_775}) {
-    grid-column: ${COL.M.contact};
-  }
-
-  @media (min-width: ${FROM_1280}) {
-    grid-column: ${COL.L.contact};
-  }
 `;
 
 const Row3 = styled(StackCell)`
@@ -258,7 +221,7 @@ const HiLink = styled.button`
    is set server-side in api/send-email.js and is deliberately not taken from
    anything the page says. Changing this changes what the footer advertises,
    not what the form does. */
-const INQUIRY_EMAIL = 'tsz@mhzdesignoffice.com';
+const INQUIRY_EMAIL = 'hello@mhzdesignoffice.com';
 
 const LINKS = [
   { label: 'About', to: '/About' },

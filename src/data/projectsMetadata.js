@@ -19,7 +19,7 @@
    info modal both read these. */
 const canooTaglineEN = "A brand identity that doesn't want to feel like a car brand";
 const canooDescEN =
-  'Canoo, an electric vehicle startup, has been at the forefront of innovative mobility solutions since 2018. Initially focusing on niche markets like urban commute and subscription services, the company shifted its priority to commercial vehicles post-IPO. This strategic pivot necessitated a reevaluation of the brand\'s visual identity. The Brand Vision project aims to realign the visual and brand messaging to better reflect the company\'s evolving ethos and motto.';
+  'Canoo, an electric vehicle startup, has been at the forefront of innovative mobility solutions since 2018. Initially focusing on niche markets like urban commuting and subscription services, the company shifted its priority to commercial vehicles post-IPO. This strategic pivot necessitated a reevaluation of the brand\'s visual identity. The Brand Vision project aims to realign the visual and brand messaging to better reflect the company\'s evolving ethos and motto.';
 const canooDescCN =
   'Canoo 是一家電動車初創公司，自 2018 年起一直走在創新出行方案的前沿。公司最初專注於城市通勤及訂閱服務等小眾市場，上市後將重心轉向商用車。這次策略轉型，令品牌需要重新審視其視覺形象。Brand Vision 項目旨在重新調整視覺與品牌訊息，以更貼切地反映公司不斷演變的理念與宗旨。';
 const canooType = 'Branding, Identity, Visual Direction';
@@ -40,6 +40,9 @@ const runIdMedia = '/images/lululemon-run-id';
 const systemMedia = '/images/canoo-system';
 const aboardMedia = '/images/aboard';
 const cocoMedia = '/images/coco-robotics';
+const nikeMedia = '/images/nike-campaign';
+const project6Media = '/images/project-6';
+const personaMedia = '/images/persona-robotics';
 
 export const projectsMetadata = {
   1: {
@@ -83,7 +86,7 @@ export const projectsMetadata = {
     role: 'Design Lead',
     deliverable: 'Art Direction, Design System',
     descEN: 'To enhance Canoo\'s design and development processes, we aim to establish a comprehensive design system rooted in functionalism. By addressing the current challenges of misalignment, slow turnaround times, and inconsistent aesthetics, we can streamline workflows, improve code quality, and ensure adherence to our company\'s minimalist design philosophy. Our solution involves creating a centralized repository of reusable components, developing a detailed style guide, implementing a version control system, and providing ongoing training and support. This approach will foster collaboration between design and development teams, accelerate project timelines, and deliver high-quality products that align with our brand identity.',
-    descCN: '为了提升Canoo的设计和开发流程，我们致力于建立一个以功能性为根基的综合设计系统。通过解决当前的不对齐、缓慢的周转时间和不一致的美学问题，我们能够简化工作流程、提高代码质量，并确保遵守我们公司的极简设计理念。我们的解决方案涉及创建可复用组件的中央存储库、开发详细的风格指南、实施版本控制系统，以及提供持续的培训和支持。这种方法将促进设计和开发团队之间的协作，加快项目时间表，并交付与我们品牌形象相一致的高质量产品。',
+    descCN: '為了提升 Canoo 的設計與開發流程，我們致力於建立一個以功能性為根基的綜合設計系統。透過解決當前協作脫節、周轉緩慢和視覺風格不一致的問題，我們能夠簡化工作流程、提高程式碼質素，並確保貫徹公司的極簡設計理念。我們的方案包括建立可重用元件的中央資源庫、制定詳細的風格指南、實施版本控制系統，以及提供持續的培訓和支援。這種方法將促進設計與開發團隊之間的協作，加快項目進度，並交付與品牌形象一致的高質素產品。',
     type: 'Design System',
     feature: true,
     /* Hard rendered from the folder: fifteen images, in order, nothing else.
@@ -115,8 +118,8 @@ export const projectsMetadata = {
     },
     role: 'Logo Designer',
     deliverable: 'Logos',
-    descEN: 'Aboard is an RV company that has a whole new idea for EV RV. We created a distinctive visual identity that captures their innovative approach to electric recreational vehicles. The design reflects their commitment to combining adventure with sustainability, establishing a strong brand presence in the emerging EV RV market.',
-    descCN: 'Aboard是一家电动房车公司，拥有全新的电动房车理念。我们创建了一个独特的视觉形象，捕捉了他们对电动房车的创新方法。该设计反映了他们将冒险与可持续性相结合的承诺，在新兴电动房车市场中建立了强大的品牌形象。',
+    descEN: 'Aboard is an RV company with a whole new idea for electric RVs. We created a distinctive visual identity that captures their innovative approach to electric recreational vehicles. The design reflects their commitment to combining adventure with sustainability, establishing a strong brand presence in the emerging electric RV market.',
+    descCN: 'Aboard 是一家電動露營車公司，對電動露營車抱持全新的理念。我們打造了獨特的視覺形象，展現他們在電動露營車上的創新思路。設計體現了他們將冒險與可持續發展結合的承諾，在新興的電動露營車市場中建立起鮮明的品牌形象。',
     type: 'Logo Design',
     feature: true,
     /* Hard rendered from the folder: every file listed once, in order, so the
@@ -147,7 +150,7 @@ export const projectsMetadata = {
     role: 'Brand designer',
     deliverable: 'Logos, Design System',
     descEN: 'Coco Robotics is an innovative company focused on robotic solutions. Through strategic branding and visual identity design, we established a comprehensive design system that reflects their cutting-edge technology and forward-thinking approach to robotics. The brand identity conveys precision, innovation, and reliability in the robotics industry.',
-    descCN: 'Coco Robotics是一家专注于机器人解决方案的创新公司。通过战略品牌设计和视觉识别，我们建立了一套全面的设计系统，反映了他们在机器人技术中的前沿地位和前瞻性方法。品牌形象传达了机器人行业中的精确性、创新性和可靠性。',
+    descCN: 'Coco Robotics 是一家專注於機械人解決方案的創新公司。透過策略性的品牌設計與視覺識別，我們建立了一套全面的設計系統，反映他們在機械人技術上的前沿地位和前瞻思維。品牌形象傳達出機械人行業所重視的精準、創新與可靠。',
     type: cocoType,
     feature: true,
     /* Hard rendered from the folder: every file listed once, in order, so the
@@ -201,22 +204,49 @@ export const projectsMetadata = {
     role: 'Art Director',
     deliverable: 'Art Direction, Environmental Graphics, Motion',
     descEN: 'Nike\'s 2019 holiday campaign needed to live in the SoHo store, not just hang on its walls. We took the campaign\'s tape graphic — a repeating band of swoosh and headline type — and treated it as the one device that could travel: into floor graphics that redraw the retail floor as a court, up into wall-height typography, through the motion on the in-store displays, and onto the fixtures themselves. The headline, It\'s Only A Crazy Dream Until You Do It, scales from a single strip of tape to the full height of the ground floor, with athlete lockups carrying the secondary message at eye level.',
-    descCN: '耐克 2019 节日营销需要真正落地于 SoHo 门店，而不只是挂在墙上。我们以campaign的胶带图形——由 Swoosh 与标语重复排列而成的条带——作为唯一贯穿始终的视觉装置：延伸为将零售地面重新绘制成球场的地贴，向上放大为整墙字体，进入店内屏幕的动态内容，最终落到陈列道具之上。主标语 It\'s Only A Crazy Dream Until You Do It 从一条胶带放大到首层通高的尺度，运动员组合图则在视平线高度承载次级信息。',
+    descCN: 'Nike 2019 年的節日活動需要真正融入 SoHo 門市，而不只是掛在牆上。我們以這次活動的膠帶圖形——由 Swoosh 與標語重複排列而成的條帶——作為貫穿始終的視覺裝置：延伸為將零售地面重新繪製成球場的地貼，向上放大為整面牆高的字體，進入店內屏幕的動態內容，最終落到陳列道具之上。主標語 It\'s Only A Crazy Dream Until You Do It 從一條膠帶放大到整個地面樓層的高度，運動員組合圖則在視線高度承載次要訊息。',
     type: 'Campaign',
-    feature: true
+    feature: true,
+    /* Hard rendered from the folder, so the page draws at once instead of
+       probing for names one by one. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${nikeMedia}/1.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/2.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/3.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/4.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/5.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/6.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${nikeMedia}/7.jpg`, ratio: '1800 / 1200' },
+    ],
   },
   6: {
-    title: 'Project 6',
+    title: 'Storyteller',
     headline: {
-      title: 'Project 6',
-      tagline: 'Project description coming soon.'
+      title: 'Storyteller',
+      tagline: 'Bold and timeless, for road-ready expedition vehicles.'
     },
     role: 'Designer',
-    deliverable: 'TBD',
-    descEN: 'Project description coming soon. Please update from Google Sheet.',
-    descCN: '项目描述即将推出。请从 Google Sheet 更新。',
-    type: 'TBD',
-    feature: false
+    deliverable: 'Brand Identity, Visual Identity',
+    descEN: 'Rooted in durability and flexibility, the design reflects Storyteller\'s commitment to creating premium, road-ready expedition vehicles. Bold and timeless, it seamlessly integrates rugged performance with a sense of community, inspiring limitless exploration.',
+    descCN: '以耐用與靈活為根基，設計體現了 Storyteller 打造優質、隨時可上路的探險車的承諾。大膽而歷久彌新的設計，將強悍性能與社群精神融為一體，激發無限的探索。',
+    type: 'Brand Identity, Visual Identity',
+    feature: false,
+    /* Hard rendered from the folder, so the page draws at once instead of
+       probing for names one by one. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${project6Media}/1.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/2.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/3.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/4.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/5.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/6.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/7.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/8.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/9.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/10.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/11.jpg`, ratio: '2880 / 1620' },
+      { type: 'image', file: `${project6Media}/12.jpg`, ratio: '2880 / 1620' },
+    ],
   },
   /* Scaffolded 2026-12-09, awaiting media and copy. Each one carries an empty
      `media` array rather than no array at all: parseMediaArray returns a real
@@ -290,12 +320,13 @@ export const projectsMetadata = {
        the word ships in the bundle and the images stay on public URLs, so it
        is a courtesy screen, not protection. */
     locked: true,
-    /* No media key on purpose. An empty array is not "nothing here yet" -
-       parseMediaArray returns any array it is given, so media: [] means "this
-       project has exactly zero media" and the folder is never looked at.
-       Leaving the key off sends it down discoverMedia, which walks the folder
-       for 1.jpg, 2.jpg and so on, so images appear as soon as they land.
-       Swap in a hard-rendered list when the page wants a designed order. */
+    /* Hard rendered from the folder, so the page draws at once instead of
+       probing for names one by one. Re-render this list when the folder changes. */
+    media: [
+      { type: 'image', file: `${personaMedia}/1.jpg`, ratio: '1800 / 1200' },
+      { type: 'image', file: `${personaMedia}/2.jpg`, ratio: '1806 / 1200' },
+      { type: 'image', file: `${personaMedia}/5.jpg`, ratio: '1800 / 1275' },
+    ],
   },
 };
 

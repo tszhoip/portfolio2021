@@ -17,11 +17,18 @@ import styled from 'styled-components';
  * its own column count, so the bar does not sit on the site's twelve the whole
  * way down:
  *
- *            columns   gutter   mark   address      Work / Shop / Hi
- *     380       4         8      col 1   -          packed into cols 3-4
- *     775       6        16      col 1   col 2      cols 4, 5, 6
- *     1280     12        16      col 1   col 3      cols 10, 11, 12
- *     2000     12        16      col 1   col 3      cols 10, 11, 12
+ *            columns   gutter   mark   address      Work / About / Hi
+ *     380       4         8      col 1   -          packed to the right
+ *     775       6        16      col 1   col 2      packed to the right
+ *     1280     12        16      col 1   col 3      packed to the right
+ *     2000     12        16      col 1   col 3      packed to the right
+ *
+ * The boards gave the links a column each. They sit closer than that now, by
+ * choice: see LINK_GAP. Hi still ends on the right edge of the field.
+ *
+ * Shop is out until there is something in it. To bring it back, add a LinkCell
+ * here and the page on the /Shop route in App.js. The running "Coming Soon" it
+ * had for a while is in this file at commit 7ea8f19.
  *
  * The 1280 and 2000 drawings are the same layout at two widths, so they are
  * one rule here rather than two.
@@ -83,6 +90,13 @@ const ADDRESS_TRACKING = '0.5px';
    the gap scale, because it is a word space between three words rather than a
    gutter between three fields. */
 const LINK_PACK_GAP = '13px';
+
+/* From 775 up. Three fifths of the space Work and About had when each link was
+   set to the right of its own column: a column step less the word About (65).
+   That was the tightest pair, so every gap comes in by at least 40%. It still
+   opens and closes with the window, and is even between every pair. */
+const LINK_GAP_775 = 'max(10px, calc(10vw - 40px))';
+const LINK_GAP_1280 = 'max(10px, calc(5vw - 40px))';
 
 /* The mark sits 16 from the window edge at all four widths. From 775 up that
    is the bar's own padding and it falls out; at 380 the bar pads 8, so the
@@ -173,14 +187,8 @@ const AddressCell = styled(Item)`
   }
 `;
 
-/* The three links are one grid item holding its own field, not three items
-   loose in the bar's field.
-
-   From 775 that inner field is three columns the width of the bar's own, so
-   each link still sets to the right edge of a real column and the three step
-   with the field rather than with their own word lengths. At 380 the drawing
-   does not give them a column each - they pack to the right edge as a set -
-   so there the inner field is a flex row instead. */
+/* The links are one grid item holding a flex row, not items loose in the
+   bar's field: they pack to the right edge as a set, at every width. */
 const LinkGroup = styled.div`
   /* Columns 2 to the end, not the 3-4 the drawing fills, because at 380 the
      set is already a shade wider than two columns: Geist as Google serves it
@@ -196,19 +204,16 @@ const LinkGroup = styled.div`
   gap: ${LINK_PACK_GAP};
 
   @media (min-width: ${FROM_775}) {
-    grid-column: 4 / span 3;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: ${(props) => props.theme.layout.grid.gutter};
+    grid-column: 3 / -1;
+    gap: ${LINK_GAP_775};
   }
 
   @media (min-width: ${FROM_1280}) {
-    grid-column: 10 / span 3;
+    gap: ${LINK_GAP_1280};
+    grid-column: 5 / -1;
   }
 `;
 
-/* flex rather than text-align, so this sets to the right whether the group
-   around it is a flex row (380) or a grid of columns (775 up). */
 const LinkCell = styled.div`
   display: flex;
   justify-content: flex-end;
@@ -298,7 +303,7 @@ export const BlockMenuBar = () => {
             <Link onClick={() => navigate('/work')}>Work</Link>
           </LinkCell>
           <LinkCell>
-            <Link onClick={() => navigate('/Shop')}>Shop</Link>
+            <Link onClick={() => navigate('/About')}>About</Link>
           </LinkCell>
           <LinkCell>
             <Link onClick={() => navigate('/contact')}>Hi &rarr;</Link>

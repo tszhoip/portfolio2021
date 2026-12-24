@@ -75,3 +75,13 @@ body {
 .blockThumbFull {
     background-size: contain;
   }
+/* PAGE TO PAGE
+ *
+ * The page being left fades into the one arriving. The menu is the
+ * same on both, so it looks still. The switch itself is in
+ * components/layout/useSoftLocation.js. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.35s;
+    animation-timing-function: ease;
+}

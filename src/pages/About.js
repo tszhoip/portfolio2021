@@ -114,7 +114,7 @@ const clients = [
   'Hyundai',
   'Microsoft',
   'Apple Music',
-  'Figs',
+  'FIGS',
   'Nike',
   'Joy & Peace',
   'Treedom',

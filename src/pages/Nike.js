@@ -25,11 +25,11 @@ function Nike() {
         <Container width={[1, 1 / 2, 1 / 2, 1 / 2]} flexDirection={[1]} flexWrap="wrap">
           <Blockitem
             title="Title"
-            body="nike: "
+            body="Nike"
           />
           <Blockitem
             title="Credit"
-            body="Design Lead - Tsz Ho Ip, Supermorebetter studio"
+            body="Design Lead - Tsz Ho Ip, Supermorebetter Studio"
           />
           <Blockitem
             title="Yr"
@@ -39,7 +39,7 @@ function Nike() {
         <Container width={[1, 1 / 2, 1 / 2, 1 / 2]} flexDirection={[1]} flexWrap="wrap">
           <Blockitem
             title="Description / EN "
-            body="We partnered with the studio, supermorebetter on a pitch for a nike campaign, translating the 2D elements into 3D fixtures and graphics for the spatial design of Nike SoHo."
+            body="We partnered with the studio Supermorebetter on a pitch for a Nike campaign, translating the 2D elements into 3D fixtures and graphics for the spatial design of Nike SoHo."
           />
           <Blockitem
             title="説明 / JP"

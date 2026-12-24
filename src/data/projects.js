@@ -21,6 +21,8 @@ import { projectsMetadata } from './projectsMetadata';
  * - thumbnailHover: (optional) the frame the card actually shows. A .jpg
  *   renders as an image; a .mp4 renders as a silent looping video.
  * - thumbnailPoster: (optional) still frame held until a .mp4 loads
+ * - thumbnailSmall: (optional) an image shown instead below 1400px, where the
+ *   frame is squarer and would cut the sides off a wide one
  * - hidden: (optional) take the project off every list but leave its page
  *   and its URL working. Unlisted, not withdrawn. Applied at the bottom of
  *   this file; see the note there.
@@ -55,7 +57,7 @@ export const projects = [
     id: 3,
     title: 'Aboard, Visual Identity',
     name: 'Aboard',
-    kind: 'Brand identity',
+    kind: 'Brand Identity',
     thumbnail: '/images/aboard/thumb.jpg',
     thumbnailHover: '/images/aboard/thumb-hover.jpg',
     hasContent: true,
@@ -103,11 +105,12 @@ export const projects = [
   },
   {
     id: 6,
-    title: 'Project 6',
+    title: 'Storyteller',
     name: 'Storyteller',
     kind: 'Brand Identity, Visual Identity',
     thumbnail: '/images/project-6/thumb.jpg',
     thumbnailHover: '/images/project-6/thumb-hover.jpg',
+    thumbnailSmall: '/images/project-6/thumb-small.jpg',
     hasContent: true,
     route: '/work/project-6'
   },
@@ -118,7 +121,7 @@ export const projects = [
     id: 7,
     title: 'lululemon, Brand',
     name: 'Lululemon',
-    kind: 'Brand identity, Art direction',
+    kind: 'Brand Identity, Art Direction',
     thumbnail: '/images/lululemon-brand/thumb.jpg',
     thumbnailHover: '/images/lululemon-brand/thumb-hover.jpg',
     hasContent: true,
