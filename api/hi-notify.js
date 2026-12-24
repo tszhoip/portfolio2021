@@ -20,6 +20,35 @@ const TITLES = {
 /* Telegram refuses anything over 4096 characters. */
 const LIMITS = { name: 100, email: 254, page: 200, text: 3300 };
 
+/* How often the group can be written to. A whole chat is three alerts, so one
+   address gets two chats in ten minutes, and everybody together gets thirty
+   alerts an hour. Past that the alert is dropped; the visitor sees nothing and
+   the email still goes.
+
+   Kept in memory, so each running copy of this function counts for itself and
+   a fresh one starts from zero. That stops one person with a script, not a
+   determined crowd: for that, add a rate limit rule on /api/hi-notify in
+   Vercel's Firewall, which counts before the function ever runs. */
+const PER_ADDRESS = { most: 6, window: 10 * 60 * 1000 };
+const TOGETHER = { most: 30, window: 60 * 60 * 1000 };
+const seen = new Map();
+let all = [];
+
+const allowed = (address) => {
+  const now = Date.now();
+  all = all.filter((at) => now - at < TOGETHER.window);
+  seen.forEach((times, key) => {
+    const kept = times.filter((at) => now - at < PER_ADDRESS.window);
+    if (kept.length) seen.set(key, kept);
+    else seen.delete(key);
+  });
+  const mine = seen.get(address) || [];
+  if (mine.length >= PER_ADDRESS.most || all.length >= TOGETHER.most) return false;
+  seen.set(address, [...mine, now]);
+  all.push(now);
+  return true;
+};
+
 const clean = (value, limit) => (typeof value === 'string' ? value.trim().slice(0, limit) : '');
 
 const post = async (chat, text, quiet) => {
@@ -59,6 +88,10 @@ export default async function handler(req, res) {
     console.error('Telegram is not configured: set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.');
     return res.status(500).json({ error: 'Alerts are not configured' });
   }
+
+  /* Vercel writes this header itself, so a caller cannot choose it. */
+  const address = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
+  if (!allowed(address)) return res.status(429).json({ error: 'Too many alerts' });
 
   const name = clean(body.name, LIMITS.name);
   const email = clean(body.email, LIMITS.email);

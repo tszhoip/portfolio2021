@@ -137,7 +137,7 @@ export const projectsMetadata = {
       { type: 'video', url: `${aboardMedia}/3-brandguide.mp4`, ratio: '1280 / 720' },
       { type: 'image', file: `${aboardMedia}/4.jpg`, ratio: '1800 / 1200' },
       { type: 'image', file: `${aboardMedia}/5.jpg`, ratio: '1806 / 1200' },
-      { type: 'image', file: `${aboardMedia}/6.jpg`, ratio: '1800 / 1200' },
+      { type: 'video', url: `${aboardMedia}/logo-loop-12s-1080p.mp4`, ratio: '1920 / 1080' },
     ],
   },
   4: {

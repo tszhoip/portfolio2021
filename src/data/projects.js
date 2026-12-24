@@ -57,7 +57,10 @@ export const projects = [
     name: 'Aboard',
     kind: 'Brand Identity',
     thumbnail: '/images/aboard/thumb.jpg',
-    thumbnailHover: '/images/aboard/thumb-hover.jpg',
+    /* The turning logo from the foot of the project page, on a canvas the shape
+       of the card. The wide film would lose both ends of the logo here. */
+    thumbnailHover: '/images/aboard/thumb-hover.mp4',
+    thumbnailPoster: '/images/aboard/thumb-poster.jpg',
     hasContent: true,
     route: '/work/aboard'
   },
