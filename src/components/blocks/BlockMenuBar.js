@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
+import { openHiChat } from './HiChat';
 
 /**
  * BlockMenuBar - the site menu.
@@ -17,14 +18,15 @@ import styled from 'styled-components';
  * its own column count, so the bar does not sit on the site's twelve the whole
  * way down:
  *
- *            columns   gutter   mark   address      Work / About / Hi
+ *            columns   gutter   mark   address      Work / About / Let's talk
  *     380       4         8      col 1   -          packed to the right
  *     775       6        16      col 1   col 2      packed to the right
  *     1280     12        16      col 1   col 3      packed to the right
  *     2000     12        16      col 1   col 3      packed to the right
  *
  * The boards gave the links a column each. They sit closer than that now, by
- * choice: see LINK_GAP. Hi still ends on the right edge of the field.
+ * choice: see LINK_GAP. Let's talk opens the chat over the page
+ * rather than leaving it, and ends on the right edge of the field.
  *
  * Shop is out until there is something in it. To bring it back, add a LinkCell
  * here and the page on the /Shop route in App.js. The running "Coming Soon" it
@@ -67,8 +69,10 @@ const LINE_BOX = '18px';
 
    The links measure 56.1 and 55.1 wide on the board at every width. Geist as
    Google serves it draws wider than the cut the board was measured in - 26
-   put Shop at 61 and 25 at 59 - and 24 lands on 56.5, which is the board. */
-const LINK_SIZE = '24px';
+   put Shop at 61 and 25 at 59 - and 24 lands on 56.5, which is the board.
+
+   Set 20% under that now, by choice: 24 to 19. */
+const LINK_SIZE = '19px';
 
 /* The address is two lines set solid, so the size IS half the block: 10 at a
    leading of 1 makes the 20 that 22 + 20 + 22 needs. It reads as the same
@@ -86,17 +90,20 @@ const ADDRESS_TOP = '22px';
 const ADDRESS_TRACKING = '0.5px';
 
 /* At 380 the three links are not one to a column: they run as a set from the
-   left edge of column 3 to the right edge of column 4, 13 apart. Not a step of
+   left edge of column 3 to the right edge of column 4, drawn 13 apart. Not a step of
    the gap scale, because it is a word space between three words rather than a
-   gutter between three fields. */
-const LINK_PACK_GAP = '13px';
+   gutter between three fields. Closed by 30% and then 15% since, by choice: 13 to 8. */
+const LINK_PACK_GAP = '8px';
 
 /* From 775 up. Three fifths of the space Work and About had when each link was
    set to the right of its own column: a column step less the word About (65).
    That was the tightest pair, so every gap comes in by at least 40%. It still
-   opens and closes with the window, and is even between every pair. */
-const LINK_GAP_775 = 'max(10px, calc(10vw - 40px))';
-const LINK_GAP_1280 = 'max(10px, calc(5vw - 40px))';
+   opens and closes with the window, and is even between every pair.
+
+   Closed by another 30% and then 15% since. It stops at 8, the phone's own gap: any less
+   and the three links read as one phrase. */
+const LINK_GAP_775 = 'max(8px, calc(5.95vw - 23.8px))';
+const LINK_GAP_1280 = 'max(8px, calc(2.975vw - 23.8px))';
 
 /* The mark sits 16 from the window edge at all four widths. From 775 up that
    is the bar's own padding and it falls out; at 380 the bar pads 8, so the
@@ -195,7 +202,7 @@ const LinkGroup = styled.div`
      draws wider than the cut the board was measured in, which is the same
      3.6% that put the links on 24 rather than the board's 26. Given the room
      it needs, the set sits to the right edge and finds its own left, so the
-     three words keep their 13 at any width instead of being squeezed into a
+     three words keep their gap at any width instead of being squeezed into a
      box that is 11 short and running into each other by 320. */
   grid-column: 2 / -1;
   padding-top: ${ROW_TOP};
@@ -219,7 +226,7 @@ const LinkCell = styled.div`
   justify-content: flex-end;
   min-width: 0;
   /* No shrinking: the set is sized by its words, and a cell that gives ground
-     pulls its word off the 13 the drawing sets between them. */
+     pulls its word off the gap set between them. */
   flex-shrink: 0;
 `;
 
@@ -306,7 +313,7 @@ export const BlockMenuBar = () => {
             <Link onClick={() => navigate('/About')}>About</Link>
           </LinkCell>
           <LinkCell>
-            <Link onClick={() => navigate('/contact')}>Hi &rarr;</Link>
+            <Link onClick={openHiChat} aria-haspopup="dialog">Let’s talk</Link>
           </LinkCell>
         </LinkGroup>
       </Bar>

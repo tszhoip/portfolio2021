@@ -37,10 +37,16 @@ const HERO_VIDEO = '/images/hero-placeholder.mp4';
  * up with nothing. Grid is left-packed by default, so this comes free. */
 /* The archive band. The label takes the page gutter so it lines up with
    everything else that is set in type; the row below it does not, because
-   it is meant to run past the edge. */
+   it is meant to run past the edge.
+
+   The space on either side of it is 30% more than it was drawn: 32 to 42 over
+   the label, and 64 to 83 from the row to the footer's headline. The footer
+   brings 32 of that itself on every page, so the rest is given here and the
+   other pages keep their footer as it is. BAND_CHROME in BlockArchiveStrip
+   counts both of these. */
 const ArchiveBand = styled.div`
-  padding-top: ${(props) => props.theme.layout.space.loose};
-  padding-bottom: ${(props) => props.theme.layout.space.loose};
+  padding-top: calc(${(props) => props.theme.layout.space.loose} * 1.3);
+  padding-bottom: calc(${(props) => props.theme.layout.space.loose} * 1.6);
 `;
 
 /* The label is the only thing in this band that is set in type, so it is the

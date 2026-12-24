@@ -34,6 +34,7 @@ import { Container } from './component/Core';
 import PageWrapper from './pages/PageWrapper';
 import { useSoftLocation } from './components/layout/useSoftLocation';
 import { BlockFooter } from './component/Block';
+import { HiChat } from './components/blocks/HiChat';
 
 
 /* The footer is the portfolio's own - "Have a project in mind?", the contact
@@ -45,7 +46,12 @@ import { BlockFooter } from './component/Block';
    wrapper is what lets one route opt out without the other thirty opting in. */
 const SiteFooter = ({ pathname }) => {
   if (pathname.toLowerCase().startsWith('/client')) return null;
-  return <BlockFooter />;
+  return (
+    <>
+      <BlockFooter />
+      <HiChat />
+    </>
+  );
 };
 
 const Pages = () => {

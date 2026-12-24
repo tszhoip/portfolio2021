@@ -186,17 +186,17 @@ const ROW_SHARE = BOARD.row / BAND_FULL;
  * pictures, shorter lap - would quietly drift slower than a tall one. The
  * duration is worked out per height from the lap it actually has to cross.
  *
- * 55 was the reference's own speed, measured off it. 72 is that plus a
- * third, arrived at in three goes, and the step past the thing we were
- * copying is deliberate: this row is denser than its.
+ * 55 was the reference's own speed, measured off it. It ran at 72 for a
+ * while, a third past that, and was asked to go slower: 45 is a little under
+ * the reference, slow enough to read a caption as it goes by.
  *
- * This is the top of the useful range rather than a point inside it. The
+ * 72 was the top of the useful range. The
  * captions are 10px and they are moving, and somewhere not far above here
  * the row stops reading as something passing and starts reading as something
  * playing. If a later change makes it feel hurried, this is the number that
  * did it - and the thing to try first is more pictures, not less speed,
  * because a longer lap is what buys a fast row its calm. */
-const SPEED = 72;
+const SPEED = 45;
 
 /* The band is the screen, between a floor and a ceiling.
  *
@@ -212,8 +212,8 @@ const SPEED = 72;
  * going would be enormous on a 27" display and the archive would be shouting
  * over the work above it. Between them the section is exactly one screen.
  *
- * The 90 is everything in the section that is not the band: 32 of padding,
- * the 10px label, 16 under it, 32 of padding. Take it off and the band plus
+ * The 119 is everything in the section that is not the band: 42 of padding,
+ * the 10px label, 16 under it, 51 of padding. Take it off and the band plus
  * its furniture is the screen, not the band alone.
  *
  * svh, not vh. On a phone `vh` is the LARGE viewport - the one you get only
@@ -225,7 +225,7 @@ const SPEED = 72;
  * know svh, and it is wrong in the same direction it always was. */
 const BAND_MIN = 482;
 const BAND_MAX = BAND_FULL;
-const BAND_CHROME = 90;
+const BAND_CHROME = 119;
 
 /* And a ceiling from the width, which is now the interesting one.
  *
@@ -340,7 +340,7 @@ const slide = keyframes`
  * seconds, so the division happens here, once, at render rather than on
  * resize: walking the range of band heights and emitting a step wherever the
  * whole number of seconds changes. The row is within half a second of a true
- * 72px/s at every height, and after first paint there is no JavaScript in
+ * one speed at every height, and after first paint there is no JavaScript in
  * this at all.
  *
  * It takes the lap in band-units because that is what the dealt row actually
@@ -355,7 +355,7 @@ const durationAt = (bandPx, lapUnits) =>
  * width can hold the band below what the height would give it - on a phone,
  * always. A height step the width has already overruled would set a duration
  * for a band that is not there, which is how a 375x812 phone ended up
- * drifting at 48px/s instead of 72.
+ * drifting at two thirds of SPEED.
  *
  * Tall enough AND wide enough, which is the same pair of conditions the band
  * itself is under. Below the floor the height term cannot bind at all - the
@@ -414,7 +414,7 @@ const Track = styled.div`
      are the whole lockup rather than the lockup less a label, so every
      column is 7.5% wider and a lap is 7.5% longer. Running the one ladder on
      both would hold the duration and let the speed drift up with the
-     distance - 77px/s on a phone against 72 everywhere else. The queries do
+     distance - 7% faster on a phone than everywhere else. The queries do
      not overlap, so exactly one of these applies at any width. */
   @media ${OFF_PHONE} {
     ${(props) => durationLadder(props.$lap, props.$maxRatio, PICTURE)}
