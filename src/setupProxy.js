@@ -69,6 +69,7 @@ const folderFor = (client, slug) => ({
   kind: client.kind || 'docs',
   watermark: client.watermark !== false,
   files: client.files,
+  site: client.site || null,
 });
 
 const send = (res, status, body) => {

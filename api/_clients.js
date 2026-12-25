@@ -24,6 +24,10 @@ export const CLIENTS = {
        list them as downloads. This one is a presentation, so it is read,
        not downloaded. */
     kind: 'deck',
+    /* The deck as a web page. When this is set the right code opens it in
+       place of the slides below; take the line out and the slides are back.
+       The folder is not in git, so it must be on the deployment first. */
+    site: 'site/index.html',
     /* Off: the deck reads clean. Setting this true stamps the client's name
        and the date faintly across every slide - it prevents nothing, since
        a screenshot cannot be prevented, but the mark travels inside the

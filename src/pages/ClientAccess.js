@@ -428,6 +428,13 @@ const ClientAccess = () => {
     };
   }, [slug]);
 
+  /* A client whose deck is a web page goes straight to it. replace(), so Back
+     leaves the client area rather than bouncing off this page again. */
+  const site = folder && folder.site ? `/client/${slug}/${folder.site}` : null;
+  useEffect(() => {
+    if (site) window.location.replace(site);
+  }, [site]);
+
   /* Which page the reader is on, for the rail. Watching a band across the
      middle of the window rather than the whole of it, so the answer is
      "the page you are looking at" and not "any page partly on screen" -
@@ -570,7 +577,7 @@ const ClientAccess = () => {
     [here, count]
   );
 
-  if (asking) return <Shell />;
+  if (asking || site) return <Shell />;
 
   if (!folder) {
     return (
