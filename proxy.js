@@ -50,16 +50,20 @@ export default function proxy(request) {
   const { pathname } = new URL(request.url);
 
   /* /client and /client/<slug> are app routes - the page that ASKS for the
-     code. They have to stay reachable or nobody could ever get in. Anything
-     with a file extension is an asset, and assets are what we are guarding.
-     Splitting on the last segment having a dot in it is crude but exact: our
-     own slugs never contain one, and every deck page ends in .jpg. */
-  const last = pathname.split('/').pop() || '';
-  if (!last.includes('.')) return next();
-
-  /* /client/<slug>/<file> - the slug is the third segment. */
-  const wanted = pathname.split('/')[2];
-  if (!wanted) return deny(404, 'Not found');
+     code. They have to stay reachable or nobody could ever get in. Everything
+     deeper is a client's own work and is guarded, whatever it is called.
+     This used to guard only addresses with a dot in the last part, and that
+     let two things past: a folder (/client/x/site/ serves its index.html) and
+     an encoded dot (index%2Ehtml). So the path is decoded first, and depth
+     decides, not spelling. */
+  let parts;
+  try {
+    parts = decodeURIComponent(pathname).split(/[\\/]+/).filter(Boolean);
+  } catch (error) {
+    return deny(400, 'Bad request');
+  }
+  const wanted = parts[1];
+  if (parts.length <= 2 && !(wanted || '').includes('.')) return next();
 
   const holder = readToken(readCookie(request.headers.get('cookie'), COOKIE));
 
