@@ -1,15 +1,9 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import './style/app.css';
 
 import Home from './pages/Home';
 import Work from './pages/Work';
 import About from './pages/About';
-import Nike from './pages/Nike';
-import Shopify from './pages/Shopify'
-import CanooB from './pages/CanooB';
-import CanooW from './pages/CanooW';
-import CanooP from './pages/CanooP';
-import CanooDesignSystem from './pages/CanooDesignSystem';
 import Project1 from './pages/work/Project1';
 import Project2 from './pages/work/Project2';
 import Project3 from './pages/work/Project3';
@@ -19,14 +13,9 @@ import Project6 from './pages/work/Project6';
 import Project7 from './pages/work/Project7';
 import Project8 from './pages/work/Project8';
 import Project9 from './pages/work/Project9';
-import Logo from './pages/Logo';
-import Inno from './pages/inno';
 import Snap from './pages/Snap';
-import Library from './pages/Library';
-import DesignSystem from './pages/DesignSystem';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
-import ClientAccess from './pages/ClientAccess';
 
 import { Routes, BrowserRouter as Router, Route, Navigate } from 'react-router-dom';
 import { Container } from './component/Core';
@@ -36,6 +25,27 @@ import { useSoftLocation } from './components/layout/useSoftLocation';
 import { BlockFooter } from './component/Block';
 import { HiChat } from './components/blocks/HiChat';
 
+/* Pages no menu leads to. A visitor to the home page used to download all of
+   them; now each one comes only when its own address is opened. */
+const later = (load) => {
+  const Page = lazy(load);
+  return () => (
+    <Suspense fallback={<div style={{ minHeight: '100vh' }} />}>
+      <Page />
+    </Suspense>
+  );
+};
+const Nike = later(() => import('./pages/Nike'));
+const Shopify = later(() => import('./pages/Shopify'));
+const CanooB = later(() => import('./pages/CanooB'));
+const CanooW = later(() => import('./pages/CanooW'));
+const CanooP = later(() => import('./pages/CanooP'));
+const CanooDesignSystem = later(() => import('./pages/CanooDesignSystem'));
+const Logo = later(() => import('./pages/Logo'));
+const Inno = later(() => import('./pages/inno'));
+const Library = later(() => import('./pages/Library'));
+const DesignSystem = later(() => import('./pages/DesignSystem'));
+const ClientAccess = later(() => import('./pages/ClientAccess'));
 
 /* The footer is the portfolio's own - "Have a project in mind?", the contact
    address, the nav. It belongs on every public page and on none of the

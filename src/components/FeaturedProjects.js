@@ -14,8 +14,8 @@ import projects from '../data/projects';
  * components once, and this one was left behind showing the logo tiles after
  * the wall had moved on to photographs.
  *
- * Order is the wall's too, and so is what is on it: a project hidden there is
- * hidden here. The size is not: the wall's cards only fit three to a row, and
+ * What is on it is the wall's too: a project hidden there is hidden here. Which
+ * ones a page shows depends on the page; see PICKS. The size is not: the wall's cards only fit three to a row, and
  * this row wants four, so they are all one size and stand up like most of the
  * wall does.
  */
@@ -65,11 +65,24 @@ const Cell = styled.div`
   }
 `;
 
+/* Which of the others to show, counted along the wall from the project being
+   looked at. This was the first four of the wall, so every page ended on
+   Aboard and Canoo and nothing else was seen. Counting from the current
+   project gives each page its own set and every project the same number of
+   appearances.
+
+   A phone shows only the first two, so those are far enough apart never to be
+   both Canoos, both lululemons, or two pages that ask for a password. */
+const PICKS = [0, 4, 6, 2];
+
+const relatedTo = (id) => {
+  const at = projects.findIndex((project) => project.id === id);
+  const others = [...projects.slice(at + 1), ...projects.slice(0, Math.max(at, 0))];
+  return PICKS.map((step) => others[step]).filter(Boolean);
+};
+
 export const FeaturedProjects = ({ currentProjectNumber }) => {
-  /* The first of the wall, without the one being looked at. */
-  const displayedProjects = projects
-    .filter((project) => project.id !== currentProjectNumber)
-    .slice(0, 4);
+  const displayedProjects = relatedTo(currentProjectNumber);
 
   if (displayedProjects.length === 0) {
     return null;

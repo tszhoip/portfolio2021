@@ -58,7 +58,7 @@ export const projectsMetadata = {
        page makes exactly the requests it needs instead of probing for names
        that may not exist. Re-render this list when the folder changes. */
     media: [
-      { type: 'video', url: `${canooMedia}/1-vid.mp4` },
+      { type: 'video', url: `${canooMedia}/1-web.mp4`, phone: `${canooMedia}/1-web-phone.mp4`, poster: `${canooMedia}/1-web-poster.jpg` },
       {
         type: 'blockA',
         items: [
@@ -134,10 +134,10 @@ export const projectsMetadata = {
     media: [
       { type: 'image', file: `${aboardMedia}/1.jpg`, ratio: '1800 / 1200' },
       { type: 'image', file: `${aboardMedia}/2.jpg`, ratio: '1806 / 1200' },
-      { type: 'video', url: `${aboardMedia}/3-brandguide.mp4`, ratio: '1280 / 720' },
+      { type: 'video', url: `${aboardMedia}/3-web.mp4`, poster: `${aboardMedia}/3-web-poster.jpg`, ratio: '1280 / 720' },
       { type: 'image', file: `${aboardMedia}/4.jpg`, ratio: '1800 / 1200' },
       { type: 'image', file: `${aboardMedia}/5.jpg`, ratio: '1806 / 1200' },
-      { type: 'video', url: `${aboardMedia}/logo-loop-12s-1080p.mp4`, ratio: '1920 / 1080' },
+      { type: 'video', url: `${aboardMedia}/logo-loop-web.mp4`, phone: `${aboardMedia}/logo-loop-web-phone.mp4`, poster: `${aboardMedia}/logo-loop-web-poster.jpg`, ratio: '1920 / 1080' },
     ],
   },
   4: {
@@ -173,7 +173,7 @@ export const projectsMetadata = {
        jump as it loads. The grid pair takes none - MediaGridPair sets its
        own two columns. */
     media: [
-      { type: 'video', url: `${cocoMedia}/1-vid.mp4`, ratio: '1620 / 1080' },
+      { type: 'video', url: `${cocoMedia}/1-web.mp4`, phone: `${cocoMedia}/1-web-phone.mp4`, poster: `${cocoMedia}/1-web-poster.jpg`, ratio: '1620 / 1080' },
       {
         type: 'blockA',
         items: [
@@ -183,7 +183,7 @@ export const projectsMetadata = {
       },
       { type: 'image', file: `${cocoMedia}/3.jpg`, ratio: '2250 / 1594' },
       { type: 'image', file: `${cocoMedia}/4.jpg`, ratio: '2250 / 1594' },
-      { type: 'video', url: `${cocoMedia}/5.mp4`, ratio: '1280 / 720' },
+      { type: 'video', url: `${cocoMedia}/5-web.mp4`, poster: `${cocoMedia}/5-web-poster.jpg`, ratio: '1280 / 720' },
       { type: 'image', file: `${cocoMedia}/6.jpg`, ratio: '2250 / 1594' },
       { type: 'image', file: `${cocoMedia}/7.jpg`, ratio: '2250 / 1594' },
       { type: 'grid', files: [`${cocoMedia}/8a.jpg`, `${cocoMedia}/8b.jpg`] },

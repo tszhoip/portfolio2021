@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { Type } from '../layout/Type';
 
@@ -60,7 +60,12 @@ const Statement = styled.div`
   }
 `;
 
-export const BlockHero = ({ video, poster, statement }) => {
+/* An upright screen shows only the middle of the film, so it is sent only the
+   middle. The same rule picks the first picture in public/index.html. */
+const UPRIGHT = '(max-aspect-ratio: 3/4)';
+
+export const BlockHero = ({ video, poster, upright, uprightPoster, statement }) => {
+  const [cut] = useState(() => Boolean(upright) && window.matchMedia(UPRIGHT).matches);
   const filmRef = useRef(null);
 
   useEffect(() => {
@@ -85,8 +90,8 @@ export const BlockHero = ({ video, poster, statement }) => {
     <Stage data-hero>
       <Film
         ref={filmRef}
-        src={video}
-        poster={poster}
+        src={cut ? upright : video}
+        poster={cut ? uprightPoster : poster}
         preload="auto"
         autoPlay
         muted

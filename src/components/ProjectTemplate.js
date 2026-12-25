@@ -134,6 +134,8 @@ export const ProjectTemplate = ({ projectNumber }) => {
                     <BlockVideo
                       key={index}
                       video={media.url}
+                      phone={media.phone}
+                      poster={media.poster}
                       ratio={media.ratio}
                     />
                   );

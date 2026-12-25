@@ -1,8 +1,5 @@
-@import url('https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400&family=Roboto:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap');
-
-/* Switzer font from Fontshare */
-/* Regular (400) and Medium (500) */
+/* The fonts are asked for in public/index.html, where the browser finds them
+   first. An @import in here is only found once this file has arrived. */
 
 
 /* Padding counts inside the width, everywhere.

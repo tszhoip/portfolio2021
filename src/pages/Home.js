@@ -15,7 +15,7 @@ import {
   ROW_GAP_UNIT,
   WALL_GUTTER,
 } from '../components/layout/wall';
-import projects from '../data/projects';
+import { wallOrder } from '../components/layout/wallOrder';
 
 /* The studio blurb. Every claim here is one the site itself can stand behind:
    the city comes from the page's own description, who leads it is the
@@ -27,7 +27,15 @@ const BLURB = [
   'Most of the work is for companies making physical things: Canoo, Coco Robotics, Persona Robotics, lululemon, Nike, Aboard. Brand and system are one job here, and the system outlasts the launch.',
 ];
 
-const HERO_VIDEO = '/images/hero-placeholder.mp4';
+/* Lighter copies of hero-placeholder.mp4, whole and with the middle cut out
+   for a phone. The two pictures are their first frames, and public/index.html
+   shows them before any of this has loaded: a new film needs all four. */
+const HERO = {
+  video: '/images/hero-web.mp4',
+  poster: '/images/hero-web-poster.jpg',
+  upright: '/images/hero-web-phone.mp4',
+  uprightPoster: '/images/hero-web-phone-poster.jpg',
+};
 
 /* The wall.
  *
@@ -258,7 +266,7 @@ function Home() {
   return (
     <Page>
       <Section bleed>
-        <BlockHero video={HERO_VIDEO} />
+        <BlockHero {...HERO} />
       </Section>
 
       {/* The statement stands on its own band rather than sitting over the
@@ -272,8 +280,8 @@ function Home() {
 
       <WallSection>
         <Wall>
-          {/* Dynamically render project cards from works/ folders */}
-          {projects.map((project, index) => {
+          {/* A new order each visit, in the same frames */}
+          {wallOrder().map((project, index) => {
             return (
             <Cell key={project.id} $at={placementsFor(index)} $order={ordersFor(index)}>
               <BlockThumb

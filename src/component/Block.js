@@ -9,6 +9,8 @@ import { Type } from '../components/layout/Type';
 /* The wall's fields, for the widths they change at. Imported rather than
    restated, so a card's shape and a card's column always move together. */
 import { FIELDS } from '../components/layout/wall';
+import { useNearFilm, filmFor } from '../hooks/useNearFilm';
+import { picture, lightPicture, cardSizes } from '../utils/picture';
 import { Colophon } from '../components/blocks/Colophon';
 import { BlockScrub } from '../components/blocks/BlockScrub';
 
@@ -260,7 +262,7 @@ export const BlockImg = (props) => {
     <ThemeProvider theme={base}>
       {/* ratio is passed as a transient prop: styled-system's `layout` would
           read a plain width/height and emit them as CSS, fighting the 100%. */}
-      <BImage src={props.image} p="none" loading="lazy" $ratio={props.ratio} />
+      <BImage {...picture(props.image)} p="none" loading="lazy" $ratio={props.ratio} />
     </ThemeProvider>
   )
 };
@@ -281,13 +283,14 @@ const BVideo = styled.video`
    height and loses about a sixth of its width, eight per cent off each
    side. On a brand guide that is the artwork. Pass the file's own
    dimensions and nothing is cut. */
-export const BlockVideo = ({ video, ratio = '3 / 2' }) => {
+export const BlockVideo = ({ video, phone, poster, ratio = '3 / 2' }) => {
+  const filmRef = useNearFilm(filmFor(video, phone), poster && lightPicture(poster));
+
   return (
     <ThemeProvider theme={base}>
       <BVideo
-        src={video}
+        ref={filmRef}
         p="none"
-        autoPlay={true}
         muted={true}
         loop={true}
         playsInline={true}
@@ -429,25 +432,22 @@ export const BlockThumb = (props) => {
      click: a card is not a player, it has no controls, and a wall that
      made noise would be indefensible. */
   const isFilm = /\.mp4($|\?)/i.test(displayImage || '');
+  const filmRef = useNearFilm(isFilm ? displayImage : null, imgPoster && lightPicture(imgPoster));
 
   const media = isFilm
     ? {
         as: 'video',
-        src: displayImage,
-        poster: imgPoster,
-        autoPlay: true,
+        ref: filmRef,
         loop: true,
         muted: true,
         playsInline: true,
-        /* Metadata only. Nine cards load on this page and this is the one
-           that weighs two megabytes; the poster carries the card until the
-           browser decides the clip is worth fetching. */
-        preload: 'metadata',
+        /* The film and its first picture arrive as the card comes near the
+           screen; see hooks/useNearFilm.js. */
         /* The label above already names the project. To a screen reader
            this is a decorative loop of the same thing. */
         'aria-hidden': 'true',
       }
-    : { src: displayImage, alt: title, loading: 'lazy' };
+    : { ...picture(displayImage, cardSizes(displayImage)), alt: title, loading: 'lazy' };
 
   return (
     <ThemeProvider theme={base}>

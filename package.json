@@ -24,8 +24,9 @@
     "build-storybook": "storybook build",
     "tokens": "node scripts/token-usage.js",
     "archive": "node scripts/render-archive.js",
-    "prestart": "node scripts/token-usage.js && node scripts/render-archive.js",
-    "prebuild": "node scripts/token-usage.js && node scripts/render-archive.js"
+    "images": "node scripts/render-small-images.js",
+    "prestart": "node scripts/token-usage.js && node scripts/render-archive.js && node scripts/render-small-images.js",
+    "prebuild": "node scripts/token-usage.js && node scripts/render-archive.js && node scripts/render-small-images.js"
   },
   "eslintConfig": {
     "extends": [

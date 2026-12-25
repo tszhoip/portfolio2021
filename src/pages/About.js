@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { ThemeProvider } from 'styled-components';
 import { base } from '../theme';
 import { Type } from '../components/layout/Type';
+import { picture } from '../utils/picture';
 
 /**
  * About - MHZ Design Office
@@ -173,7 +174,7 @@ function About() {
 
         {people.map((person) => (
           <React.Fragment key={person.name}>
-            <ProfileImage src={person.image} alt={person.name} loading="lazy" />
+            <ProfileImage {...picture(person.image)} alt={person.name} loading="lazy" />
             <Section>
               <ProfileText>
                 <ProfileName as="h3" size="M">{person.name}</ProfileName>

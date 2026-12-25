@@ -6,12 +6,15 @@
   <meta name='viewport' content='width=device-width, initial-scale=1' />
   <meta name='description'
     content='MHZ Design Office is a Los Angeles brand design studio led by Michelle W Han, building clear, systematic brand identities for modern businesses.' />
-  <link rel='preconnect' href='https://fonts.googleapis.com'>
+  <!-- The two faces the site is set in: Geist for the small type and the menu,
+       Switzer for the rest. media='print' keeps a slow font server from holding
+       up the page: the words show at once and take their face when it lands. -->
   <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
-  <link href='https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300&family=Space+Mono&display=swap'
-    rel='stylesheet'>
-    <link href='https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400&display=swap' rel='stylesheet'>
-  <link href='https://fonts.googleapis.com/css2?family=Geist:wght@300;400;700&display=swap' rel='stylesheet'>
+  <link rel='preconnect' href='https://cdn.fontshare.com' crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Geist:wght@300;400;700&display=swap' rel='stylesheet'
+    media='print' onload="this.media='all'">
+  <link href='https://api.fontshare.com/v2/css?f[]=switzer@400,500&display=swap' rel='stylesheet'
+    media='print' onload="this.media='all'">
   <title>MHZ Design Office</title>
   <style>
     * {
@@ -25,6 +28,18 @@
 <body>
   <noscript>You need to enable JavaScript to run this app.</noscript>
   <div id='root'></div>
+  <!-- The home page opens on a film. Its first frame is put up here, under a
+       bar's height of white, so there is something to look at while the site
+       itself is still arriving; React clears it when it starts. The names and
+       the 3/4 rule are the ones in src/pages/Home.js and BlockHero.js. -->
+  <script>
+    if (location.pathname === '/') {
+      var upright = window.matchMedia('(max-aspect-ratio: 3/4)').matches;
+      document.getElementById('root').innerHTML =
+        '<div style="height:100vh;height:100dvh;border-top:64px solid #fff;box-sizing:border-box;background:#000 url(/images/hero-web' +
+        (upright ? '-phone' : '') + '-poster.jpg) center/cover border-box"></div>';
+    }
+  </script>
 </body>
 
 </html>

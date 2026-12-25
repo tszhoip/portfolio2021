@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { base } from '../../theme';
 import archive from '../../data/archive';
+import { picture } from '../../utils/picture';
 
 /**
  * BlockArchiveStrip - older work, still in rotation.
@@ -708,7 +709,7 @@ export const BlockArchiveStrip = ({ images = archive }) => {
               </Caption>
               <Slot $kind={slot.kind}>
                 <Shot
-                  src={slot.image.src}
+                  {...picture(slot.image.src, '700px')}
                   alt=""
                   width={slot.image.width}
                   height={slot.image.height}

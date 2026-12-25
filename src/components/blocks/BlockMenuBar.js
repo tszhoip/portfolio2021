@@ -296,11 +296,20 @@ const ChromeMark = ({ onClick }) => {
       const started = film.play();
       if (started) started.then(() => setOn(true)).catch(() => setOn(false));
     };
+    let first;
     let every;
-    const first = window.setTimeout(() => {
+    const start = () => {
+      /* The film at the top of the page goes first. This one waits for it
+         rather than sharing the line with it. */
+      const hero = document.querySelector('[data-hero] video');
+      if (hero && hero.readyState < 4 && !hero.error) {
+        first = window.setTimeout(start, 500);
+        return;
+      }
       show();
       every = window.setInterval(show, CHROME_EVERY);
-    }, CHROME_FIRST);
+    };
+    first = window.setTimeout(start, CHROME_FIRST);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(every);
@@ -325,7 +334,7 @@ const ChromeMark = ({ onClick }) => {
         src={CHROME_FILE}
         muted
         playsInline
-        preload="auto"
+        preload="none"
         aria-hidden="true"
         tabIndex={-1}
         $on={on}

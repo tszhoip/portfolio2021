@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
+import { picture } from '../utils/picture';
 
 const GridWrapper = styled.div`
   width: 100%;
@@ -37,8 +38,8 @@ const GridImage = styled.img`
 export const MediaGridPair = ({ imageA, imageB }) => {
   return (
     <GridWrapper>
-      <GridImage src={imageA} alt="Grid item A" loading="lazy" />
-      <GridImage src={imageB} alt="Grid item B" loading="lazy" />
+      <GridImage {...picture(imageA, '50vw')} alt="Grid item A" loading="lazy" />
+      <GridImage {...picture(imageB, '50vw')} alt="Grid item B" loading="lazy" />
     </GridWrapper>
   );
 };

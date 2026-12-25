@@ -2,6 +2,7 @@ import React from 'react';
 import styled, { ThemeProvider } from 'styled-components';
 import { base } from '../theme';
 import archive from '../data/archive';
+import { picture } from '../utils/picture';
 import { Page } from '../components/layout/Page';
 import { Section } from '../components/layout/Section';
 import { EmptyState } from '../components/layout/EmptyState';
@@ -86,7 +87,7 @@ function Snap() {
             {images.map((image) => (
               <Tile key={image.src}>
                 <img
-                  src={image.src}
+                  {...picture(image.src, '(min-width: 1400px) 32vw, (min-width: 900px) 42vw, 63vw')}
                   alt=""
                   width={image.width}
                   height={image.height}

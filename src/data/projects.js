@@ -73,7 +73,7 @@ export const projects = [
     /* The only card on the wall that moves. A still frame of the same shot
        stands in until the file arrives, so the card is never an empty grey
        box and never jumps. */
-    thumbnailHover: '/images/canoo-brand/thumb-hover.mp4',
+    thumbnailHover: '/images/canoo-brand/thumb-web.mp4',
     thumbnailPoster: '/images/canoo-brand/thumb-hover.jpg',
     hasContent: true,
     wide: true,
@@ -98,7 +98,7 @@ export const projects = [
     /* Moving, like Canoo Brand. A short loop rather than a long one - under
        three seconds it reads as a thing that moves, where a long clip reads
        as a film the visitor is being asked to watch standing in a grid. */
-    thumbnailHover: '/images/coco-robotics/thumb-hover.mp4',
+    thumbnailHover: '/images/coco-robotics/thumb-web.mp4',
     thumbnailPoster: '/images/coco-robotics/thumb-hover.jpg',
     hasContent: true,
     wide: true,
