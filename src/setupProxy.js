@@ -53,7 +53,7 @@ const readClients = async () => {
   const stamp = fs.statSync(CLIENTS_FILE).mtimeMs;
   const url = `${pathToFileURL(CLIENTS_FILE).href}?v=${stamp}`;
   const loaded = await import(url);
-  return loaded.CLIENTS || {};
+  return loaded;
 };
 
 /* Loopback only. Node reports IPv4 arrivals on a dual-stack socket in the
@@ -70,6 +70,7 @@ const folderFor = (client, slug) => ({
   watermark: client.watermark !== false,
   files: client.files,
   site: client.site || null,
+  door: client.door || null,
 });
 
 const send = (res, status, body) => {
@@ -105,9 +106,9 @@ const answer = async (req, res, slug) => {
   const asked = String(slug || '').trim().toLowerCase();
   if (!asked) return send(res, 400, { error: 'No client named' });
 
-  let clients;
+  let list;
   try {
-    clients = await readClients();
+    list = await readClients();
   } catch (error) {
     /* A syntax error in the client list is the likeliest cause, and it is
        worth saying so plainly rather than letting the page show the code
@@ -116,14 +117,14 @@ const answer = async (req, res, slug) => {
     return send(res, 500, { error: 'Could not read the client list' });
   }
 
-  const client = clients[asked];
-  if (!client) {
-    const known = Object.keys(clients).join(', ') || 'none';
+  const found = list.slugFor(asked);
+  if (!found) {
+    const known = Object.keys(list.CLIENTS).join(', ') || 'none';
     console.warn(`[client area] no client "${asked}". Defined: ${known}`);
     return send(res, 404, { error: 'No such client' });
   }
 
-  return send(res, 200, folderFor(client, asked));
+  return send(res, 200, folderFor(list.CLIENTS[found], found));
 };
 
 module.exports = function devClientArea(app) {
@@ -133,6 +134,20 @@ module.exports = function devClientArea(app) {
     '[client area] local preview on: /client/<slug> opens without a code. ' +
       'Dev server only - never built, never deployed, loopback only.'
   );
+
+  /* The short deck addresses, answered as proxy.js does live, minus the code. */
+  app.use(async (req, res, next) => {
+    try {
+      const parts = decodeURIComponent(req.path).split(/[\\/]+/).filter(Boolean);
+      const door = parts[0] === 'client' && (await readClients()).doorFor(parts);
+      if (!door) return next();
+      res.setHeader('Cache-Control', 'no-store');
+      if (door.to) return res.redirect(302, door.to);
+      return res.sendFile(path.join(__dirname, '..', 'public', door.show));
+    } catch (error) {
+      return next();
+    }
+  });
 
   app.get('/api/client-files', (req, res) => answer(req, res, req.query.client));
 

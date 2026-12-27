@@ -10,7 +10,7 @@
  * loading state.
  */
 
-import { CLIENTS } from './_clients.js';
+import { CLIENTS, slugFor } from './_clients.js';
 import { COOKIE, readToken, readCookie } from './_session.js';
 
 export default async function handler(req, res) {
@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   }
 
   const holder = readToken(readCookie(req.headers.cookie, COOKIE));
-  const asked = String(req.query.client || '').trim().toLowerCase();
+  const asked = slugFor(req.query.client);
 
   res.setHeader('Cache-Control', 'no-store');
 
@@ -38,5 +38,6 @@ export default async function handler(req, res) {
     watermark: client.watermark !== false,
     files: client.files,
     site: client.site || null,
+    door: client.door || null,
   });
 }

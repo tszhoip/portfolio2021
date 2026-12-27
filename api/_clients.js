@@ -28,6 +28,10 @@ export const CLIENTS = {
        place of the slides below; take the line out and the slides are back.
        The folder is not in git, so it must be on the deployment first. */
     site: 'site/index.html',
+    /* The address the client is sent: /client/rheofit-deck. It asks for the
+       code, then shows the deck, without the address changing. The older,
+       longer links forward to it. Needs `site`. */
+    door: 'rheofit-deck',
     /* Off: the deck reads clean. Setting this true stamps the client's name
        and the date faintly across every slide - it prevents nothing, since
        a screenshot cannot be prevented, but the mark travels inside the
@@ -65,6 +69,39 @@ export const CLIENTS = {
    two are the same string on purpose: the page a client is sent to and the
    folder the PDFs live in cannot drift apart if neither is written twice. */
 export const clientDir = (slug) => `/client/${slug}`;
+
+/* The client an address belongs to, by its folder name or by its door.
+   Whatever it matches, the folder name is what comes back: codes, cookies
+   and files all go by that one name. */
+export const slugFor = (name) => {
+  const asked = String(name || '').trim().toLowerCase();
+  return (
+    Object.keys(CLIENTS).find(
+      (slug) => slug === asked || CLIENTS[slug].door === asked
+    ) || null
+  );
+};
+
+/* What a decoded address under /client means, for clients with a door:
+     { slug, show }  this IS the door; `show` is the page behind it
+     { slug, to }    an older address for the same deck; send them to the door
+     null            anything else, which is left exactly as it was
+   Only the deck's front page forwards. Its pictures and styles do not, and
+   stay behind the gate. */
+export const doorFor = (parts) => {
+  const [area, name, ...rest] = parts.map((part) => part.toLowerCase());
+  if (area !== 'client') return null;
+  const slug = slugFor(name);
+  const client = slug && CLIENTS[slug];
+  if (!client || !client.door || !client.site) return null;
+
+  const inside = rest.join('/');
+  if (name === client.door) {
+    return inside ? null : { slug, show: `${clientDir(slug)}/${client.site}` };
+  }
+  const front = ['', client.site, client.site.replace(/\/?index\.html$/, '')];
+  return front.includes(inside) ? { slug, to: clientDir(client.door) } : null;
+};
 
 /* The codes, read at request time from the environment.
    CLIENT_CODES takes either shape:

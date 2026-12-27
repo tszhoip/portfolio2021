@@ -414,6 +414,8 @@ const ClientAccess = () => {
   const aim = useRef(0);
   /* Until when the observer should keep quiet, for the same reason. */
   const quiet = useRef(0);
+  /* True once a code has been accepted on this visit. */
+  const entered = useRef(false);
 
   /* Ask first whether the cookie from a previous visit is still good. The
      cookie is HttpOnly, so the page genuinely cannot tell on its own. */
@@ -430,7 +432,12 @@ const ClientAccess = () => {
 
   /* A client whose deck is a web page goes straight to it. replace(), so Back
      leaves the client area rather than bouncing off this page again. */
-  const site = folder && folder.site ? `/client/${slug}/${folder.site}` : null;
+  /* With a door, it goes to that address: proxy.js serves the deck there once
+     the code is in. Standing at the door already signed in means proxy.js did
+     not answer, so open the page itself rather than reload for ever. */
+  const direct = folder && folder.site ? `/client/${folder.client}/${folder.site}` : null;
+  const atDoor = folder && folder.door === slug && !entered.current;
+  const site = direct && folder.door && !atDoor ? `/client/${folder.door}` : direct;
   useEffect(() => {
     if (site) window.location.replace(site);
   }, [site]);
@@ -555,6 +562,7 @@ const ClientAccess = () => {
         .then(async (response) => {
           const data = await response.json().catch(() => ({}));
           if (!response.ok) throw new Error(data.error || 'That code was not recognised.');
+          entered.current = true;
           setView({ asking: false, folder: data });
           setCode('');
         })
@@ -630,7 +638,7 @@ const ClientAccess = () => {
               >
                 <Plate $stamp={mark}>
                   <Spread
-                    src={`/client/${slug}/${sheet.file}`}
+                    src={`/client/${folder.client}/${sheet.file}`}
                   alt={sheet.title}
                     draggable={false}
                     onContextMenu={refuse}
@@ -660,7 +668,7 @@ const ClientAccess = () => {
             aria-current={index === here ? 'true' : undefined}
           >
             <img
-              src={`/client/${slug}/thumbs/${sheet.file}`}
+              src={`/client/${folder.client}/thumbs/${sheet.file}`}
               alt=""
               loading="lazy"
               draggable={false}

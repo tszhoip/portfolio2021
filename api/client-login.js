@@ -11,7 +11,7 @@
  */
 
 import crypto from 'node:crypto';
-import { CLIENTS, codeFor } from './_clients.js';
+import { CLIENTS, codeFor, slugFor } from './_clients.js';
 import { issue, cookieHeader } from './_session.js';
 
 /* Same length-independent comparison as the cookie signature, for the same
@@ -37,7 +37,7 @@ export default async function handler(req, res) {
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
-  const slug = String(body.client || '').trim().toLowerCase();
+  const slug = slugFor(body.client);
   const code = String(body.code || '').trim();
 
   const client = CLIENTS[slug];
@@ -60,5 +60,6 @@ export default async function handler(req, res) {
     watermark: client.watermark !== false,
     files: client.files,
     site: client.site || null,
+    door: client.door || null,
   });
 }

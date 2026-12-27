@@ -29,7 +29,8 @@
  * to see the gate work is a preview deployment or production. Both do.
  */
 
-import { next } from '@vercel/functions';
+import { next, rewrite } from '@vercel/functions';
+import { doorFor } from './api/_clients.js';
 import { COOKIE, readCookie, readToken } from './api/_session.js';
 
 const deny = (status, message) =>
@@ -62,6 +63,27 @@ export default function proxy(request) {
   } catch (error) {
     return deny(400, 'Bad request');
   }
+
+  /* A deck with its own short address. Signed in, the deck is shown there and
+     the address stays put; not signed in, the app's code page answers instead.
+     One address with two answers must never be cached. */
+  const fresh = { 'cache-control': 'no-store, max-age=0' };
+  const door = doorFor(parts);
+  if (door && door.to) {
+    return new Response(null, {
+      status: 302,
+      headers: { ...fresh, location: new URL(door.to, request.url).href },
+    });
+  }
+  if (door) {
+    const guest = readToken(readCookie(request.headers.get('cookie'), COOKIE));
+    return guest === door.slug
+      ? rewrite(new URL(door.show, request.url), {
+          headers: { ...fresh, 'x-robots-tag': 'noindex, nofollow' },
+        })
+      : next({ headers: fresh });
+  }
+
   const wanted = parts[1];
   if (parts.length <= 2 && !(wanted || '').includes('.')) return next();
 
